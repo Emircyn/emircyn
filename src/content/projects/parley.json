@@ -17,10 +17,10 @@
   "en": {
     "kind": "AI chat app",
     "role": "Design and full stack development",
-    "line": "Streaming AI chat with weather, calculation and time cards.",
-    "summary": "Read replies as they arrive and see tool results as cards. Chat history stays in your browser; a usage screen shows the remaining quota.",
-    "problem": "Protect a shared AI quota and present useful tool results, with arithmetic handled by a dedicated parser.",
-    "contribution": "I built the interface, API, tools, usage meter and access controls, then deployed on Workers.",
+    "line": "Ask about the weather or do the math right in the chat.",
+    "summary": "Parley streams answers as they’re written. Forecasts and calculations appear on separate cards. Chat history stays in your browser.",
+    "problem": "I needed to present daily forecasts clearly, get reliable calculations and share a limited AI quota across users.",
+    "contribution": "I built the chat interface and API, connected Open-Meteo, added a dedicated calculator and showed the remaining quota in the app.",
     "alt": "Parley in dark mode on desktop, showing a weather forecast for Istanbul and a calculation result as cards.",
     "altMobile": "Parley in light mode on mobile, showing a card with the local time in Tokyo.",
     "tiers": {
@@ -29,7 +29,7 @@
       "ai": { "runs": "Workers AI", "does": "Streams replies and tool calls. A smaller model suggests follow-up messages." },
       "services": { "runs": "Open-Meteo", "does": "Provides four-day weather forecasts." }
     },
-    "traceTitle": "Asking about the weather",
+    "traceTitle": "Will it rain in Ankara tomorrow?",
     "traceSteps": [
       "Turnstile verification creates a 30-minute signed session.",
       "The API checks origin, session, rate limits and input.",
@@ -48,10 +48,10 @@
   "tr": {
     "kind": "Yapay zekâ sohbet uygulaması",
     "role": "Tasarım ve full stack geliştirme",
-    "line": "Anlık yanıtlar, hava durumu, hesaplama ve saat kartlarıyla yapay zekâ sohbeti.",
-    "summary": "Yanıtları oluşturulurken okuyun, araç sonuçlarını kartlarda görün. Geçmiş tarayıcınızda saklanır; kullanım ekranı kalan kotayı gösterir.",
-    "problem": "Ortak yapay zekâ kotasını korumak, araç sonuçlarını anlaşılır sunmak ve hesaplamaları ayrı bir ayrıştırıcıyla yapmak.",
-    "contribution": "Arayüzü, API’yi, araçları, kullanım sayacını ve erişim kontrollerini geliştirip Workers üzerinde yayımladım.",
+    "line": "Hava durumunu sor, hesap yap, sonuçları sohbetin içinde gör.",
+    "summary": "Parley’de yanıt yazılırken okumaya başlayabilirsin. Hava tahmini ve hesap sonuçları ayrı kartlarda görünür. Sohbet geçmişin tarayıcında kalır.",
+    "problem": "Hava tahminini gün gün göstermek, işlemleri doğru hesaplamak ve ortak yapay zekâ kotasını adil paylaştırmak gerekiyordu.",
+    "contribution": "Sohbet arayüzünü ve API’yi geliştirdim. Hava durumu için Open-Meteo’yu bağladım. Hesaplamaları ayrı bir araçta çalıştırdım ve kalan kotayı görünür kıldım.",
     "alt": "Masaüstünde koyu temalı Parley; İstanbul için hava tahmini ve hesaplama sonucu kartları.",
     "altMobile": "Telefonda açık temalı Parley; Tokyo’daki yerel saati gösteren kart.",
     "tiers": {
@@ -60,13 +60,13 @@
       "ai": { "runs": "Workers AI", "does": "Yanıtları ve araç çağrılarını akış halinde gönderiyor. Küçük bir model sonraki mesajı öneriyor." },
       "services": { "runs": "Open-Meteo", "does": "Dört günlük hava tahmini sağlıyor." }
     },
-    "traceTitle": "Hava durumu sorgusu",
+    "traceTitle": "Ankara’da yarın yağmur var mı?",
     "traceSteps": [
       "Turnstile doğrulamasıyla 30 dakikalık imzalı oturum oluşturulur.",
-      "API; kaynak, oturum, istek sınırı ve girdiyi denetler.",
-      "Modele 16 mesaj ve üç araç gönderilir.",
-      "getWeather, tahmini Open-Meteo üzerinden alır.",
-      "Araç sonucu hava tahmini kartında gösterilir."
+      "API isteğin kaynağını, oturumu, kullanım sınırını ve mesajı kontrol eder.",
+      "Model son 16 mesajı ve kullanabileceği üç aracın tanımını alır.",
+      "getWeather aracı Ankara için tahmini Open-Meteo’dan alır.",
+      "Sohbette dört günlük hava tahmini kartı açılır."
     ],
     "decisions": [
       { "title": "Araç kartları", "body": "Hava durumu, hesaplama ve saat sonuçları özel kartlarda gösteriliyor." },

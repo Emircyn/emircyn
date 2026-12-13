@@ -5,7 +5,7 @@ const t = useTranslations(lang);
 ---
 
 <!-- The signature move. A hairline drawn down the left edge by scroll, from
-     the figure's red contour in the hero to the address in the close. Every
+     the poster in the hero to the address in the close. Every
      act passed stamps its name onto the thread and the stamp stays, so by the
      end the thread is a record of the journey. It is also the navigation:
      each stamp is a link. Populated from [data-thread-stop] by scroll.ts. -->
@@ -31,6 +31,7 @@ const t = useTranslations(lang);
         opacity: 0;
         transition: opacity 400ms var(--ease-out);
     }
+    .thread:not([data-thread-on]), .thread__stop:not([data-stamped]) { visibility: hidden; }
     .thread[data-thread-on] {
         opacity: 1;
     }
@@ -46,7 +47,7 @@ const t = useTranslations(lang);
         stroke-width: 1;
     }
     .thread__line {
-        stroke: var(--color-red-lit);
+        stroke: var(--color-gold);
         stroke-width: 2;
         stroke-dasharray: 1000;
         stroke-dashoffset: 1000;
@@ -54,7 +55,7 @@ const t = useTranslations(lang);
     }
     /* On the paper ground the thread reads in the paper accent. */
     .thread[data-thread-paper] .thread__line {
-        stroke: var(--color-red);
+        stroke: var(--color-ochre);
     }
     .thread[data-thread-paper] .thread__ghost {
         stroke: rgba(25, 25, 25, 0.16);
@@ -91,19 +92,19 @@ const t = useTranslations(lang);
         margin-left: -3px;
         border-radius: 50%;
         background: var(--color-room);
-        border: 2px solid var(--color-red-lit);
+        border: 2px solid var(--color-gold);
         flex: none;
         transition: background-color 160ms var(--ease-out);
     }
     .thread__stop[data-current] .thread__dot {
-        background: var(--color-red-lit);
+        background: var(--color-gold);
     }
     .thread[data-thread-paper] .thread__dot {
         background: var(--color-paper);
-        border-color: var(--color-red);
+        border-color: var(--color-ochre);
     }
     .thread[data-thread-paper] .thread__stop[data-current] .thread__dot {
-        background: var(--color-red);
+        background: var(--color-ochre);
     }
     .thread__link {
         font-family: var(--font-mono);
@@ -139,12 +140,13 @@ const t = useTranslations(lang);
     }
     .thread__stop {
         padding-right: 0.5rem;
+        max-width: 1.25rem;
     }
     .thread__stop[data-current] .thread__link {
-        color: var(--color-red-lit);
+        color: var(--color-gold);
     }
     .thread[data-thread-paper] .thread__stop[data-current] .thread__link {
-        color: var(--color-red);
+        color: var(--color-ochre);
     }
 
     @media (max-width: 767px) {

@@ -9,13 +9,14 @@ import { getProjects, projectsJsonLd, projectsPath } from "@/lib/projects";
 const lang = (Astro.currentLocale || "en") as Locale;
 const t = useTranslations(lang);
 const projects = await getProjects();
-const title = t("line.title") as string;
+const title = t("seo.catalogue") as string;
 const description = t("line.description") as string;
 ---
 
 <Layout
     title={title}
     description={description}
+    imageAlt={t("seo.catalogueAlt")}
     image={`/og/projects-${lang}.jpg`}
     alternates={{ en: projectsPath("en"), tr: projectsPath("tr") }}
     ogType="website"

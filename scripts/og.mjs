@@ -52,16 +52,16 @@ const base = `
 ${fonts}
 * { margin: 0; box-sizing: border-box; }
 body { width: 1200px; height: 630px; overflow: hidden; position: relative; background: #0b0a0a; color: #f1f1ef; font-family: "Archivo"; }
-.room { position: absolute; inset: 0; background: url(${at("src/assets/hero/room.jpg")}) center / cover; filter: brightness(.62); }
-.haze { position: absolute; inset: 0; background: radial-gradient(55% 60% at 12% 70%, rgba(255,50,71,.28), transparent 70%); }
+.room { position: absolute; inset: 0; background: #0b0a0a; }
+.haze { position: absolute; inset: 0; background: radial-gradient(55% 60% at 12% 70%, rgba(255,218,40,.12), transparent 70%); }
 .grain { position: absolute; inset: 0; background: url(${at("public/tex/grain.png")}) 0 0 / 128px; opacity: .5; }
 .top { position: absolute; left: 64px; right: 64px; top: 56px; padding-top: 18px; border-top: 1px solid rgba(241,241,239,.34); display: flex; justify-content: space-between; font: 500 15px/1 "Mono"; letter-spacing: .14em; text-transform: uppercase; color: #a8a39b; }
-.top .lit { color: #ff3247; display: flex; align-items: center; gap: 16px; }
-.top .mark { height: 26px; margin-top: -4px; }
+.top .lit { color: #ffda28; display: flex; align-items: center; gap: 16px; }
+.top .mark { filter: invert(1); height: 26px; margin-top: -4px; }
 .name { position: absolute; left: 58px; font-variation-settings: "wdth" 76, "wght" 800; text-transform: uppercase; line-height: .84; letter-spacing: -.02em; }
-.cta { position: absolute; left: 64px; bottom: 46px; padding: 16px 22px; border: 1.5px solid #ff3247; font: 500 17px/1 "Mono"; letter-spacing: .14em; text-transform: uppercase; }
-.cta b { color: #ff3247; font-weight: 500; }
-.line { position: absolute; height: 2px; background: #ff3247; }
+.cta { position: absolute; left: 64px; bottom: 46px; padding: 16px 22px; border: 1.5px solid #ffda28; font: 500 17px/1 "Mono"; letter-spacing: .14em; text-transform: uppercase; }
+.cta b { color: #ffda28; font-weight: 500; }
+.line { position: absolute; height: 2px; background: #ffda28; }
 .print { position: absolute; border-radius: 14px; overflow: hidden; box-shadow: 0 30px 60px -20px rgba(0,0,0,.9); }
 .print img { display: block; width: 100%; aspect-ratio: 16/10; object-fit: cover; object-position: top; }
 .latent img { filter: brightness(.5); }
@@ -74,10 +74,17 @@ const home = (lang) => {
   const c = t[lang];
   const [first, ...rest] = c.meta.name.split(" ");
   return page(`
-  <img src="${at("src/assets/images/hero-portrait.png")}" style="position:absolute;right:20px;bottom:-60px;width:470px;filter:drop-shadow(2px 0 0 #ff3247) drop-shadow(-2px 0 0 #ff3247) drop-shadow(0 2px 0 #ff3247) drop-shadow(0 -2px 0 #ff3247)">
+  <style>
+    body, .top .lit, .top, .cta b { color:#0b0a0a }
+    .room { background: #ffda28 }
+    .top .mark { filter:none }
+    .name { font-variation-settings:"wdth" 94, "wght" 785; letter-spacing:-.058em; text-transform:none }
+    .cta { border-color:currentColor; border-radius:50px }
+  </style>
+  <img src="${at("src/assets/images/headphones.png")}" style="position:absolute;left:555px;top:98px;width:700px">
   <div class="top"><span class="lit">${mark}${c.meta.role}</span><span>${c.meta.location}</span></div>
-  <div class="name" lang="tr" style="top:200px;font-size:150px">${first}<br><span style="color:#ff3247;padding-left:.14em">${rest.join(" ")}</span></div>
-  <div class="cta">${lang === "tr" ? "Projeleri inceleyin" : "See the work"} <b>→ emircyn.com</b></div>`, lang);
+  <div class="name" lang="tr" style="top:181px;font-size:156px">${first}<br>${rest.join(" ")}</div>
+  <div class="cta">emircyn.com</div>`, lang);
 };
 
 const list = (lang) => {
@@ -118,7 +125,7 @@ const jobs = [
   ]),
 ];
 
-const browser = await chromium.launch();
+const browser = await chromium.launch({ channel: process.env.CHROME_CHANNEL });
 const tab = await browser.newPage({ viewport: { width: 1200, height: 630 } });
 for (const [out, html] of jobs) {
   const file = join(tmp, "card.html");

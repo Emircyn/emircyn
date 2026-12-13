@@ -64,6 +64,7 @@ export function projectsJsonLd(lang: Locale, site: URL, projects: Project[], tit
       name: title,
       description,
       inLanguage: lang,
+      isPartOf: { "@id": new URL("/#website", site).href },
       author: { "@id": personId(site) },
       mainEntity: {
         "@type": "ItemList",
@@ -95,6 +96,7 @@ export function projectJsonLd(lang: Locale, site: URL, p: Project, listTitle: st
       inLanguage: lang,
       dateCreated: String(p.data.year),
       image,
+      isPartOf: { "@id": new URL(projectsPath(lang), site).href },
       creator: { "@id": personId(site) },
       // Only what the page states: the product's own address and its source.
       sameAs: [p.data.url, ...(p.data.source ? [p.data.source] : [])],

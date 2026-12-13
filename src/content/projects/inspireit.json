@@ -13,17 +13,17 @@
   "en": {
     "kind": "Corporate website",
     "role": "Frontend and WordPress development",
-    "line": "A bilingual corporate website built with WordPress.",
-    "summary": "The Turkish and English website for InspireIT, where I work. It presents the company’s data, cloud and infrastructure services, offered since 2003.",
-    "problem": "Let the team update bilingual product and industry pages while keeping layouts consistent.",
-    "contribution": "I turned Figma designs into the frontend, custom WordPress theme and site-specific plugins.",
+    "line": "A bilingual home for InspireIT’s products and services.",
+    "summary": "Explore InspireIT’s data, cloud and infrastructure services by product or industry. The team manages both language versions in WordPress.",
+    "problem": "Editors needed to publish new products while keeping the Turkish and English layouts consistent.",
+    "contribution": "I turned the Figma designs into responsive pages and built the WordPress theme and custom plugins the editorial team uses.",
     "alt": "InspireIT homepage, with a digital transformation headline beside four diamond-shaped images.",
     "altMobile": "Mobile view of the InspireIT homepage.",
     "tiers": {
       "interface": { "runs": "Browser", "does": "Responsive pages built from Figma designs with Elementor." },
       "server": { "runs": "WordPress", "does": "Custom plugins manage bilingual product and industry content." }
     },
-    "traceTitle": "Publishing a product page",
+    "traceTitle": "How does a product page go live?",
     "traceSteps": [
       "The team adds Turkish and English content in WordPress.",
       "The theme displays it in responsive layouts."
@@ -36,17 +36,17 @@
   "tr": {
     "kind": "Kurumsal web sitesi",
     "role": "Frontend ve WordPress geliştirme",
-    "line": "WordPress ile geliştirilen iki dilli kurumsal site.",
-    "summary": "Çalıştığım şirket InspireIT’in Türkçe ve İngilizce sitesi. Şirketin 2003’ten bu yana sunduğu veri, bulut ve altyapı hizmetlerini tanıtıyor.",
-    "problem": "Ekibin iki dilde ürün ve sektör sayfalarını güncellerken tutarlı yerleşimleri koruyabilmesi.",
-    "contribution": "Figma tasarımlarından arayüzü, özel WordPress temasını ve siteye özgü eklentileri geliştirdim.",
+    "line": "InspireIT’in ürün ve hizmetlerini iki dilde anlatan kurumsal site.",
+    "summary": "InspireIT’in veri, bulut ve altyapı çözümlerini ürün ya da sektör üzerinden keşfedebilirsin. İçerik ekibi iki dildeki sayfaları WordPress’ten yönetiyor.",
+    "problem": "Ekip yeni ürünler eklerken hem Türkçe hem İngilizce sayfalarda tasarımın tutarlı kalması gerekiyordu.",
+    "contribution": "Figma tasarımlarını farklı ekranlara uyarladım. WordPress temasını ve ekibin içerik girmek için kullandığı özel eklentileri geliştirdim.",
     "alt": "InspireIT ana sayfası; dijital dönüşüm başlığının yanında dört baklava biçimli görsel.",
     "altMobile": "InspireIT ana sayfasının mobil görünümü.",
     "tiers": {
       "interface": { "runs": "Tarayıcı", "does": "Figma tasarımlarından Elementor ile farklı ekranlara uyumlu sayfalar." },
       "server": { "runs": "WordPress", "does": "Özel eklentilerle iki dilde ürün ve sektör içeriği yönetimi." }
     },
-    "traceTitle": "Ürün sayfası yayımlama",
+    "traceTitle": "Yeni bir ürün sayfası nasıl yayımlanıyor?",
     "traceSteps": [
       "Ekip, WordPress üzerinden iki dilde içerik ekler.",
       "Tema, içeriği farklı ekranlara uyumlu yerleşimlerde gösterir."

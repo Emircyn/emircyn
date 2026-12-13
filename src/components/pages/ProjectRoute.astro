@@ -21,7 +21,8 @@ const shotURL = new URL((await getImage({ src: shot(project.id, "desktop", lang)
 
 <Layout
     title={`${project.data.name}: ${c.kind}`}
-    description={c.summary}
+    description={t("seo.projects")[project.id] || c.summary}
+    imageAlt={project.data.name + " · " + c.alt}
     image={`/og/${project.id}-${lang}.jpg`}
     alternates={{ en: projectPath("en", project.id), tr: projectPath("tr", project.id) }}
     ogType="article"

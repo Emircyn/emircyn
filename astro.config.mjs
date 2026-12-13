@@ -36,6 +36,7 @@ const twins = new Map(
     const links = [
       { lang: "en", url: SITE + en },
       { lang: "tr", url: SITE + tr },
+      { lang: "x-default", url: SITE + en },
     ];
     return [
       [SITE + en, links],

@@ -17,10 +17,10 @@
   "en": {
     "kind": "Link-in-bio SaaS",
     "role": "Product, design and full stack development",
-    "line": "A link page builder with live previews and subscriptions.",
-    "summary": "Put your links on one page, customise the theme and track clicks. Edits appear in a live phone preview. Stripe payments use test mode.",
-    "problem": "Fast public pages and API-proof subscription limits, within the Workers free plan’s CPU constraints.",
-    "contribution": "I built the product, interface, database rules, Stripe integration and deployment, with 62 tests running in CI.",
+    "line": "Build one page for all your links and see every edit in a live phone preview.",
+    "summary": "In Porch you can reorder links, pick a theme and see the result on a phone as you edit. Once you share the page, you can see which links get clicks.",
+    "problem": "Public pages had to stay fast on the free Cloudflare Workers plan. Subscription limits also had to hold for requests sent directly to the API.",
+    "contribution": "I designed the editor and public pages, enforced plan limits in the database and integrated Stripe in test mode. The CI pipeline runs 62 tests.",
     "alt": "Porch homepage in dark mode, with a headline and three phone previews of personal link pages.",
     "altMobile": "A Porch link page in light mode on mobile, showing a potter’s profile, a featured link and four additional links.",
     "tiers": {
@@ -29,7 +29,7 @@
       "data": { "runs": "Supabase", "does": "Triggers, column permissions and row-level security enforce plans. A dedicated function exposes public data." },
       "services": { "runs": "Stripe", "does": "Checkout, subscription management and signed webhooks, all in test mode." }
     },
-    "traceTitle": "A Pro upgrade in test mode",
+    "traceTitle": "What changes when you switch to Pro?",
     "traceSteps": [
       "The user opens Stripe Checkout in test mode.",
       "Stripe completes the test payment and sends a webhook.",
@@ -48,10 +48,10 @@
   "tr": {
     "kind": "Bağlantı sayfası oluşturucu",
     "role": "Ürün tasarımı ve full stack geliştirme",
-    "line": "Canlı önizleme ve aboneliklerle kişisel bağlantı sayfaları.",
-    "summary": "Bağlantılarınızı tek sayfada toplayın, temanızı seçin ve tıklamaları takip edin. Düzenlemeler telefon önizlemesine anında yansır. Stripe ödemeleri test modunda çalışır.",
-    "problem": "Workers ücretsiz planının CPU sınırları içinde hızlı sayfalar ve API üzerinden aşılamayan abonelik kuralları.",
-    "contribution": "Ürünü, arayüzü, veritabanı kurallarını, Stripe entegrasyonunu ve dağıtımı geliştirdim. CI üzerinden 62 test çalışıyor.",
+    "line": "Tek linkle paylaşacağın sayfayı düzenlerken telefonunda nasıl görüneceğini izle.",
+    "summary": "Porch’ta bağlantılarını sıralayıp bir tema seçiyorsun. Telefon önizlemesi her değişiklikte yenileniyor. Sayfanı paylaştıktan sonra hangi bağlantılara tıklandığını görebiliyorsun.",
+    "problem": "Herkese açık sayfalar Cloudflare Workers’ın ücretsiz planında hızlı açılmalıydı. Abonelik kuralları, doğrudan API’ye gelen isteklerde de geçerli olmalıydı.",
+    "contribution": "Editörü ve ziyaretçilerin gördüğü sayfaları tasarladım. Plan sınırlarını veritabanında uyguladım ve Stripe’ı test modunda bağladım. Her değişiklikte 62 test çalışıyor.",
     "alt": "Koyu temada Porch ana sayfası; başlığın yanında kişisel bağlantı sayfalarını gösteren üç telefon önizlemesi.",
     "altMobile": "Açık temada mobil Porch sayfası; seramikçi profili, öne çıkan bir bağlantı ve dört ek bağlantı.",
     "tiers": {
@@ -60,7 +60,7 @@
       "data": { "runs": "Supabase", "does": "Tetikleyiciler, sütun yetkileri ve satır düzeyinde güvenlikle plan denetimi. Herkese açık veriler için özel işlev." },
       "services": { "runs": "Stripe", "does": "Test modunda ödeme, abonelik yönetimi ve imzalı webhook’lar." }
     },
-    "traceTitle": "Test modunda Pro planına geçiş",
+    "traceTitle": "Pro planına geçince ne değişiyor?",
     "traceSteps": [
       "Kullanıcı Stripe Checkout’u test modunda açar.",
       "Stripe test ödemesini tamamlar ve webhook gönderir.",

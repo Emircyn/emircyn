@@ -8,7 +8,6 @@ import Thread from "@/components/Thread.astro";
 import "@/styles/global.css";
 import "@fontsource-variable/archivo/wdth.css";
 import "@fontsource/jetbrains-mono/400.css";
-import "@fontsource/jetbrains-mono/500.css";
 
 import archivoLatin from "@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2?url";
 import archivoLatinExt from "@fontsource-variable/archivo/files/archivo-latin-ext-wdth-normal.woff2?url";
@@ -41,66 +40,24 @@ const seo = Astro.props;
 </html>
 
 <script>
-    /* ---------------------------------------------------------------------
-       Engines and page changes.
+    // Pause decorative loops while their section is outside the viewport.
+    const loops = new IntersectionObserver(entries => {
+        for (const entry of entries) entry.target.toggleAttribute("data-rest", !entry.isIntersecting);
+    });
+    document.addEventListener("astro:page-load", () => {
+        document.querySelectorAll("#hero, #work, #contact").forEach(el => loops.observe(el));
+    });
+    document.addEventListener("astro:before-swap", () => loops.disconnect());
 
-       Pages change through Astro's ClientRouter: the new page is fetched and
-       swapped in under a view transition instead of a full reload, so the
-       header and the thread hold still and the project image the visitor
-       clicked travels to where it sits on the next page.
-
-       The page is complete without any of this: every act has a static
-       composition. So on the first visit the engines (GSAP, ScrollTrigger,
-       Lenis, the dial, the project wall) are not even fetched until the first
-       paint is done and the browser is idle. On later page changes they are
-       already loaded and start at once. Each is stopped before the next page
-       is swapped in, and each starts on its own, so one that fails to load
-       never keeps the others from running.
-    --------------------------------------------------------------------- */
-    type Engine = { init: () => void; destroy: () => void; freeze?: () => void };
-    const engines: Record<string, Promise<Engine | null>> = {};
-    // Loaded engines, kept by value too, so they can be stopped synchronously:
-    // a smooth-scroll engine still alive while the new page is swapped in
-    // would drag it back to the old scroll position.
-    const loaded: Record<string, Engine> = {};
-    const load = (key: string, get: () => Promise<Engine>) =>
-        (engines[key] ??= get()
-            .then((e) => (loaded[key] = e))
-            .catch((err) => {
-                console.warn("[engine]", key, err);
-                delete engines[key];
-                return null;
-            }));
-    const scroll = () =>
-        load("scroll", () => import("@/scripts/scroll").then((m) => ({ init: m.initPage, destroy: m.destroyPage, freeze: m.freezePage })));
-    const scrub = () =>
-        load("scrub", () => import("@/scripts/scrub").then((m) => ({ init: m.initScrub, destroy: m.destroyScrub })));
-    const room = () =>
-        load("room", () =>
-            import("@/scripts/darkroom").then((m) => ({ init: m.initDarkrooms, destroy: m.destroyDarkrooms })),
-        );
-
-    const start = () => {
-        const wanted = [scroll(), scrub()];
-        if (document.querySelector("[data-darkroom]")) wanted.push(room());
-        wanted.forEach((p) =>
-            p.then((e) => {
-                try {
-                    e?.init();
-                } catch (err) {
-                    console.warn("[engine]", err);
-                }
-            }),
-        );
+    // The catalogue and project pages use native scrolling.
+    let home: typeof import("@/scripts/scroll") | undefined;
+    const start = async () => {
+        const hero = document.querySelector("#hero");
+        if (!hero) return;
+        home ??= await import("@/scripts/scroll");
+        if (hero.isConnected) home.initPage();
     };
-    const stop = () =>
-        Object.values(loaded).forEach((e) => {
-            try {
-                e.destroy();
-            } catch (err) {
-                console.warn("[engine]", err);
-            }
-        });
+    document.addEventListener("astro:before-swap", () => home?.destroyPage());
 
     let first = true;
     document.addEventListener("astro:page-load", () => {
@@ -111,21 +68,14 @@ const seo = Astro.props;
         if (document.readyState === "complete") idle();
         else window.addEventListener("load", idle, { once: true });
     });
-    document.addEventListener("astro:before-swap", stop);
 
-    // html[data-scrolled] once the visitor has moved off the top: the hero's
-    // scroll cue steps back. Restated on every page, since a swap resets it.
-    const scrolled = () => document.documentElement.toggleAttribute("data-scrolled", scrollY > 40);
-    addEventListener("scroll", scrolled, { passive: true });
-    document.addEventListener("astro:page-load", scrolled);
 
     /* --- The image that travels ------------------------------------------
 
        One project image is named on each side of a page change, and only if
        it is on screen: an image that flew in from below the fold would read
        as a glitch, not continuity. Into a project it is that project's image;
-       out of one, its own. A WebGL plane cannot be captured, so the room's
-       DOM images are shown again for the old page's snapshot (data-leaving).
+       out of one, its own.
     --------------------------------------------------------------------- */
     const KEY = "vt-slug";
     const detail = /\/(?:en\/projects|tr\/projeler)\/([^/]+)\/?$/;
@@ -168,10 +118,9 @@ const seo = Astro.props;
     document.addEventListener("astro:before-preparation", (e) => {
         // The page holds still from the click on: the old page is captured
         // where the visitor left it, not halfway through a smooth scroll.
-        Object.values(loaded).forEach((en) => en.freeze?.());
+        home?.freezePage();
         const slug = slugOf(e.to) ?? slugOf(e.from);
         remember(slug);
-        document.documentElement.setAttribute("data-leaving", "");
         unname();
         name(slug);
     });
@@ -183,11 +132,6 @@ const seo = Astro.props;
     });
     document.addEventListener("astro:after-swap", () => {
         const slug = recall();
-        // On the projects page the native track starts on the project the
-        // visitor is coming back from, before the new page is captured.
-        const track = document.querySelector<HTMLElement>("[data-darkroom='page'] [data-room-track]");
-        const li = slug ? track?.querySelector<HTMLElement>(`[data-slug="${CSS.escape(slug)}"]`) : null;
-        if (track && li) track.scrollLeft = li.offsetLeft + li.offsetWidth / 2 - track.clientWidth / 2;
         name(slug);
     });
 </script>

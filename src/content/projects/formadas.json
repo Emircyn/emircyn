@@ -17,10 +17,10 @@
   "en": {
     "kind": "Football data app",
     "role": "Design, data pipeline and full stack development",
-    "line": "Find footballers who played for both clubs.",
-    "summary": "Compare clubs or search by country to explore player careers, available match statistics and shareable profiles. Install it on your phone.",
-    "problem": "Reconcile fragmented club records and multilingual names, while keeping results available when Wikidata is slow or offline.",
-    "contribution": "I built the interface, data pipeline, SQLite cache, scheduled updates and share cards, including Docker deployment.",
+    "line": "Pick two clubs and find the players who wore both shirts.",
+    "summary": "See which clubs a player joined and when, then share their career as a card. You can also install Formadaş on your phone.",
+    "problem": "Wikidata can list one club under several names and records. The search also needs to work when the data source is down.",
+    "contribution": "I matched club records, cached results in SQLite and built a local player index for outages. I also designed the share cards.",
     "alt": "Formadaş in dark mode on desktop, comparing Beşiktaş and Galatasaray in a table of shared players, seasons, appearances and goals.",
     "altMobile": "Burak Yılmaz’s Formadaş profile in light mode on mobile, with his photo, career statistics and a share button.",
     "tiers": {
@@ -30,7 +30,7 @@
       "data": { "runs": "SQLite on a Docker volume", "does": "Persistent results, profiles and a player index covering 150 clubs." },
       "services": { "runs": "Wikidata", "does": "Career records and available statistics through SPARQL; photos from Wikimedia Commons." }
     },
-    "traceTitle": "Who played for Beşiktaş and Galatasaray?",
+    "traceTitle": "Who played for both Beşiktaş and Galatasaray?",
     "traceSteps": [
       "Two clubs are selected; /api/common-players receives the request.",
       "Related Wikidata club entries are grouped.",
@@ -51,10 +51,10 @@
   "tr": {
     "kind": "Futbol veri uygulaması",
     "role": "Tasarım, veri akışı ve full stack geliştirme",
-    "line": "İki kulüpte de forma giymiş futbolcuları bulun.",
-    "summary": "Kulüpleri karşılaştırın veya ülkeye göre arayın. Futbolcu kariyerlerini, mevcut maç istatistiklerini ve paylaşılabilir profilleri inceleyin. Telefonunuza uygulama olarak yükleyebilirsiniz.",
-    "problem": "Dağınık kulüp kayıtlarını ve farklı dillerdeki isimleri birleştirmek; Wikidata yavaşladığında veya erişilemediğinde sonuç sunmak.",
-    "contribution": "Arayüzü, veri akışını, SQLite önbelleğini, zamanlanmış güncellemeleri ve paylaşım kartlarını geliştirdim. Docker dağıtımını da üstlendim.",
+    "line": "İki takım seç, ikisinin de formasını giyen futbolcuları bul.",
+    "summary": "Bir futbolcunun hangi yıllarda hangi takımlarda oynadığını görebilir, kariyerini bir kart olarak paylaşabilirsin. Formadaş’ı telefonuna uygulama olarak da ekleyebilirsin.",
+    "problem": "Aynı kulüp Wikidata’da farklı adlarla ve birden çok kayıtta geçebiliyor. Üstelik veri kaynağına her zaman ulaşılamıyor.",
+    "contribution": "Kulüp kayıtlarını eşleştirdim ve sonuçları SQLite’ta sakladım. Wikidata’ya ulaşılamadığında aramayı yerel oyuncu dizinine yönlendirdim. Paylaşım kartlarını da hazırladım.",
     "alt": "Masaüstünde koyu temalı Formadaş; Beşiktaş ve Galatasaray’ın ortak futbolcularını sezon, maç ve gol bilgileriyle gösteren tablo.",
     "altMobile": "Telefonda açık temalı Formadaş; Burak Yılmaz’ın fotoğrafı, kariyer istatistikleri ve paylaşım düğmesiyle profil sayfası.",
     "tiers": {
@@ -64,7 +64,7 @@
       "data": { "runs": "Kalıcı Docker biriminde SQLite", "does": "Kalıcı sonuçlar, profiller ve 150 kulübü kapsayan oyuncu indeksi." },
       "services": { "runs": "Wikidata", "does": "SPARQL ile kariyer kayıtları ve mevcut istatistikler; Wikimedia Commons üzerinden fotoğraflar." }
     },
-    "traceTitle": "Beşiktaş ve Galatasaray’da kimler oynadı?",
+    "traceTitle": "Kimler hem Beşiktaş’ta hem Galatasaray’da oynadı?",
     "traceSteps": [
       "İki kulüp seçilir; /api/common-players isteği alır.",
       "İlişkili Wikidata kulüp kayıtları gruplanır.",

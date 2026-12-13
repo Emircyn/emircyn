@@ -1,215 +1,165 @@
 ---
 import { useTranslations, type Locale } from "@/i18n/utils";
 import { site } from "@/config";
+import { eePath } from "../../scripts/mark.mjs";
 
 const lang = (Astro.currentLocale || "en") as Locale;
 const t = useTranslations(lang);
-
 const headingLines = t("contact.headingLines") as string[];
-
+const copy = lang === "tr" ? "E-posta adresini kopyala" : "Copy email address";
 ---
-
-<!-- Act 5, the close. The page stops moving and starts answering: the light
-     follows the pointer, the address pulls toward it. Nothing after this. -->
-<section
-    id="contact"
-    class="close grain"
-    data-close
-    data-thread-stop={t("thread.contact")}
-    aria-labelledby="contact-heading"
->
-    <div class="close__pin" data-close-pin>
-        <div class="close__light" data-close-light aria-hidden="true"></div>
-
-        <div class="shell close__frame">
-            <span class="label close__label">{t("contact.label")}</span>
-
-            <h2 id="contact-heading" class="close__heading">
-                {
-                    headingLines.map((line, i) => (
-                        <span
-                            class={`close__line${i % 2 === 1 ? " close__line--lit" : ""}`}
-                            data-close-line
-                        >
-                            {line}
-                        </span>
-                    ))
-                }
+<section id="contact" class="close grain" data-close data-thread-stop={t("thread.contact")} aria-labelledby="contact-heading">
+    <div class="shell stage" data-close-pin>
+        <div class="message">
+            <h2 id="contact-heading" class="display">
+                {headingLines.map(line => <span data-close-line>{line}</span>)}
             </h2>
-
-            <p class="close__body pretty" data-close-body>{t("contact.body")}</p>
-
-            <a class="close__action" href={`mailto:${site.email}`} data-magnet>
-                <span class="close__action-text">{t("contact.action")}</span>
-                <span class="close__action-addr label">{site.email}</span>
-            </a>
-
-            <ul class="close__links">
-                <li>
-                    <a href={site.github} target="_blank" rel="noreferrer">
-                        {t("contact.github")}
-                    </a>
-                </li>
-                <li>
-                    <a href={site.linkedin} target="_blank" rel="noreferrer">
-                        {t("contact.linkedin")}
-                    </a>
-                </li>
-                <li>
-                    <a href={site.repo} target="_blank" rel="noreferrer">
-                        {t("contact.sourceCode")}
-                    </a>
-                </li>
-            </ul>
+            <div class="address" data-close-body>
+                <a href={"mailto:"+site.email}>{site.email} <span aria-hidden="true">↗</span></a>
+                <button hidden aria-label={copy} title={copy} data-done={lang==="tr"?"Kopyalandı":"Copied"} data-magnet>
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <rect x="8" y="8" width="13" height="13" rx="2"/>
+                        <path d="M15 5V2H2V15H5"/>
+                    </svg>
+                    <span role="status"></span>
+                </button>
+            </div>
         </div>
-
-        <footer class="shell close__colophon">
-            <span>{new Date().getFullYear()} {t("footer.rights")}</span>
+        <a class="call" href={"mailto:"+site.email} aria-label={t("contact.action")} tabindex="-1">
+            <svg viewBox="0 0 600 560" fill="currentColor" aria-hidden="true">
+                <defs>
+                    <pattern id="tone" width="6" height="6" patternUnits="userSpaceOnUse">
+                        <rect width="6" height="6" fill="#fffaf0"/>
+                        <circle r="1.7" cx="1.5" cy="1.5"/><circle r="1.7" cx="4.5" cy="4.5"/>
+                    </pattern>
+                    <path id="twinkle" d="M0-36Q2-2 29 0Q3 2 0 36Q-2 2-29 0Q-2-3 0-36"/>
+                </defs>
+                <use href="#twinkle" x="500" y="255"/>
+                <use href="#twinkle" transform="translate(548 219) scale(.6)"/>
+                <use href="#twinkle" transform="translate(108 400) scale(.7)"/>
+                <g transform="rotate(-6 300 400)">
+                    <ellipse cx="350" cy="488" rx="220" ry="34"/>
+                    <path d="M134 459 200 299Q206 280 225 278H441Q470 276 476 301L535 446V470Q535 496 508 496H149Q130 496 130 474Z"/>
+                    <path d="M434 290Q456 285 463 311L519 448Q522 463 499 468H465L431 306Z" fill="url(#tone)"/>
+                    <path d="M145 457Q169 368 211 303Q218 292 233 292H404" fill="none" stroke="#fffaf0" stroke-width="6" stroke-linecap="round"/>
+                    <path d="M224 302V247Q224 237 236 237H254L267 284H384L397 237H421Q430 237 430 248V302Z"/>
+                    <path d="M237 272V247M409 262V247M151 471H437" fill="none" stroke="#fffaf0" stroke-width="4"/>
+                    <g transform="translate(308 378) skewX(-10) scale(1 .78)">
+                        <circle r="104" fill="url(#tone)"/>
+                        <circle r="96" fill="#fffaf0" stroke="currentColor" stroke-width="3"/>
+                        {Array.from({length:10},(_,i)=>{
+                            const angle = -(i*30+16)*Math.PI/180;
+                            return <g transform={`translate(${74*Math.cos(angle)} ${74*Math.sin(angle)})`}>
+                                <circle r="15"/>
+                                <text text-anchor="middle" y="7" font-size="20" fill="#fffaf0" style="font-variation-settings:'wght' 750">{(i+1)%10}</text>
+                            </g>
+                        })}
+                        <circle r="47"/><circle r="39" fill="var(--color-gold)"/>
+                        <path transform="translate(-24 -16)" d={eePath}/>
+                        <path d="M105 35 59 38 59 28 105 14Z"/>
+                    </g>
+                </g>
+                <g fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round">
+                    <path d="M151 227C42 226 12 333 61 386Q81 407 62 420"/>
+                    {Array.from({length:8},(_,i)=><ellipse cx={60+i*3.5} cy={422+i*10} rx="19" ry="8" transform={`rotate(-22 ${60+i*3.5} ${422+i*10})`}/>)}
+                    <path d="M84 497C116 562 201 531 232 497"/>
+                </g>
+                <g class="handset">
+                    <g transform="rotate(-14 294 174)">
+                        <path d="M97 184C97 62 491 50 504 178L509 219Q459 242 393 215L389 180C371 153 241 151 215 182L211 216Q157 237 91 216Z"/>
+                        <path d="M117 184Q140 101 340 111Q147 123 117 184M247 157Q421 126 455 178Q405 147 247 157" fill="#fffaf0"/>
+                        {[151,450].map(x=><g transform={`translate(${x} 217)`}>
+                            <rect x="-69" y="-25" width="138" height="59" rx="22"/>
+                            <path d="M-59 13V-4Q-59-14-48-14H30L-43-8Q-54-7-59 13" fill="#fffaf0"/>
+                            <ellipse cy="25" rx="61" ry="17" fill="url(#tone)" stroke="currentColor" stroke-width="6"/>
+                            <ellipse cy="25" rx="37" ry="8"/>
+                        </g>)}
+                    </g>
+                    <path d="M169 119 119 75 138 62 178 113ZM144 135 83 121 87 103 146 128ZM194 103 178 52 196 49 202 100ZM426 54 437 8 453 14 433 57ZM456 69 497 21 511 37 464 75ZM483 84 537 63 540 80 486 91Z"/>
+                </g>
+            </svg>
+        </a>
+        <footer>
+            <span>© {new Date().getFullYear()} {t("meta.name")}</span>
+            <nav aria-label={t("contact.label")}>
+                <a href={site.github} target="_blank" rel="noreferrer">GitHub ↗</a>
+                <a href={site.linkedin} target="_blank" rel="noreferrer">LinkedIn ↗</a>
+                <a href={site.repo} target="_blank" rel="noreferrer">{t("contact.sourceCode")} ↗</a>
+            </nav>
+            <a href="#main">{lang==="tr"?"Başa dön":"Back to top"} ↑</a>
         </footer>
     </div>
 </section>
 
+<script>
+    document.addEventListener("astro:page-load", () => {
+        const copy = document.querySelector<HTMLButtonElement>(".address button");
+        if (!copy || !navigator.clipboard) return;
+        const link = document.querySelector<HTMLAnchorElement>(".address a")!;
+        const status = copy.querySelector("span")!;
+        copy.hidden = false;
+        let timeout: number;
+        copy.onclick = async () => {
+            try {
+                await navigator.clipboard.writeText(link.href.slice(7));
+                status.textContent = copy.dataset.done!;
+                clearTimeout(timeout);
+                timeout = window.setTimeout(() => status.textContent = "", 2000);
+            } catch {
+                window.getSelection()?.selectAllChildren(link.firstChild!);
+            }
+        };
+    });
+</script>
+
 <style>
     .close {
-        position: relative;
-        background: var(--color-room);
-        isolation: isolate;
+        --g-accent: #111;
+        position: relative; isolation:isolate; overflow:hidden;
+        background:var(--color-gold); color:var(--color-room);
     }
-    .close__pin {
-        position: relative;
-        min-height: 100dvh;
-        display: grid;
-        grid-template-rows: 1fr auto;
-        overflow: hidden;
+    .stage {
+        min-height:100svh; padding-top:6rem;
+        display:grid; grid-template-columns:56% 44%; grid-template-rows:1fr auto; align-items:center;
     }
-    .close__light {
-        position: absolute;
-        inset: 0;
-        pointer-events: none;
-        background: radial-gradient(
-            38vmax 38vmax at var(--lx, 30%) var(--ly, 60%),
-            rgba(255, 50, 71, 0.22),
-            rgba(255, 50, 71, 0.06) 40%,
-            transparent 70%
-        );
-        will-change: background-position;
-        z-index: 0;
+    .message { z-index:1; }
+    h2 { font-size:clamp(4rem,9.65vw,10.3rem); line-height:.92; letter-spacing:-.058em; }
+    :global(html[lang=en]) h2 { font-size:min(13vw,14rem); }
+    h2 span { display:block; }
+    .address { display:flex; align-items:center; gap:1.25rem; margin-top:3rem; }
+    .address a {
+        font-size:clamp(1.25rem,2.45vw,2.9rem); letter-spacing:-.04em; font-variation-settings:"wght" 620;
+        border-bottom:2px solid;
     }
-    .close__frame {
-        position: relative;
-        z-index: 1;
-        display: grid;
-        align-content: center;
-        gap: calc(var(--spacing) * 4);
-        padding-block: calc(var(--spacing) * 14) calc(var(--spacing) * 8);
+    .address button:not([hidden]) {
+        position:relative; display:grid; place-items:center; width:3rem; height:3rem;
+        border-radius:50%; background:var(--color-room); color:var(--color-gold); cursor:pointer;
     }
-    .close__heading {
-        margin: 0;
-        display: grid;
-        font-family: var(--font-display);
-        font-variation-settings:
-            "wdth" 80,
-            "wght" 800;
-        text-transform: uppercase;
-        font-size: clamp(3rem, 9.5vw, 10.5rem);
-        line-height: 0.88;
-        letter-spacing: -0.02em;
+    .address button:hover { color:white; }
+    [role=status] { position:absolute; top:110%; color:black; font-size:.88rem; }
+    .call { width:min(112%, 78svh); margin-inline:auto; justify-self:center; translate:calc(var(--lx,50%) * .04 - 2%) calc(var(--ly,50%) * .05 - 2.5%); }
+    .handset { transform-origin:300px 180px; animation:ring 4s infinite; }
+    .stage:has(.address a:hover, .call:hover) .handset { animation:answer .5s var(--ease-out) forwards; }
+    @keyframes ring {
+        3%,9%,15% { transform: rotate(3deg) translateY(-5px); }
+        6%,12% { transform: rotate(-3deg); }
+        0%,18%,100% { transform:none; }
     }
-    .close__line {
-        display: block;
-        will-change: transform, opacity;
+    @keyframes answer { to { transform:translateY(-36px) rotate(-8deg); } }
+    footer, nav { display:flex; align-items:center; gap:2rem; }
+    footer {
+        grid-column:1/-1; justify-content:space-between; padding-block:2rem; border-top:2px solid;
+        font-variation-settings:"wght" 600; letter-spacing:-.025em;
     }
-    .close__line--lit {
-        color: var(--color-red-lit);
-    }
-    .close__body {
-        margin: 0;
-        max-width: 38ch;
-        font-size: clamp(1.1rem, 1.6vw, 1.4rem);
-        color: var(--g-ink-soft);
-    }
-    .close__action {
-        justify-self: start;
-        display: grid;
-        gap: 0.35rem;
-        padding: 1.1rem 1.5rem;
-        border: 1px solid var(--g-rule-strong);
-        background: var(--color-room-lift);
-        will-change: transform;
-        transition:
-            background-color 160ms var(--ease-out),
-            border-color 160ms var(--ease-out);
-    }
-    .close__action:active {
-        transform: scale(0.97);
-    }
-    .close__action-text {
-        font-variation-settings:
-            "wdth" 92,
-            "wght" 700;
-        font-size: 1.25rem;
-        text-transform: uppercase;
-        letter-spacing: 0.02em;
-    }
-    .close__action-addr {
-        text-transform: none;
-        letter-spacing: 0.04em;
-    }
-    @media (hover: hover) and (pointer: fine) {
-        .close__action:hover {
-            border-color: var(--color-red-lit);
-            background: var(--color-red-lit);
-            color: var(--color-room);
-        }
-        .close__action:hover .label {
-            color: var(--color-room);
-        }
-    }
-    .close__links {
-        list-style: none;
-        margin: 0;
-        padding: 0;
-        display: flex;
-        flex-wrap: wrap;
-        gap: calc(var(--spacing) * 3);
-        font-family: var(--font-mono);
-        font-size: 0.8rem;
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
-    }
-    .close__links a {
-        /* The underline stays tight to the word; the target around it is a
-           full fingertip tall. */
-        display: inline-block;
-        border-bottom: 1px solid var(--g-rule-strong);
-        padding-top: 0.75rem;
-        padding-bottom: 0.2rem;
-        margin-top: -0.75rem;
-        line-height: 1.9;
-    }
-    .close__colophon {
-        position: relative;
-        z-index: 1;
-        display: flex;
-        flex-wrap: wrap;
-        gap: calc(var(--spacing) * 3);
-        justify-content: space-between;
-        padding-block: calc(var(--spacing) * 2.5);
-        border-top: 1px solid var(--g-rule);
-        font-family: var(--font-mono);
-        font-size: 0.65rem;
-        letter-spacing: 0.1em;
-        text-transform: uppercase;
-        color: var(--g-ink-soft);
-    }
-
-    @media (max-width: 767px) {
-        .close__frame {
-            padding-top: calc(var(--spacing) * 10);
-        }
-        .close__colophon {
-            flex-direction: column;
-            gap: calc(var(--spacing) * 1);
-        }
+    footer a:hover { text-decoration:underline; }
+    @media (max-width:850px), (max-aspect-ratio:9/10) {
+        .stage { grid-template-columns:1fr; grid-template-rows:auto 1fr auto; gap:2rem; }
+        .call { width:min(91%,43svh); margin:auto; }
+        h2 { font-size:16.6vw; }
+        :global(html[lang=en]) h2 { font-size:19vw; }
+        .address { margin-top:1.35rem; gap:.9rem; }
+        .address a { font-size:min(6.4vw, 2.25rem); }
+        footer { flex-wrap:wrap; gap:1.3rem; font-size:.87rem; padding-block:1.5rem; }
+        nav { order:-1; width:100%; gap:.8rem; flex-wrap:wrap; }
     }
 </style>

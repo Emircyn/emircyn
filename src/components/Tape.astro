@@ -1,0 +1,234 @@
+---
+import type { Project } from "@/lib/projects";
+import { useTranslations, type Locale } from "@/i18n/utils";
+import { eePath } from "../../scripts/mark.mjs";
+
+interface Props { project: Project }
+const {project} = Astro.props;
+const lang = (Astro.currentLocale || "en") as Locale;
+const tr = lang === "tr";
+const t = useTranslations(lang);
+const d = project.data;
+const c = d[lang];
+const layers = t("tiers") as Record<string,string>;
+const sides = [tr ? "İşleyiş" : "Workflow", t("detail.stack")];
+const pad = (n:number) => String(n).padStart(2,"0");
+---
+<section class="tape" id="architecture" aria-labelledby="arch-heading">
+    <div class="shell">
+        <header>
+            <h2 class="display" id="arch-heading">{tr?"Nasıl çalışıyor?":"How it works"}</h2>
+            <div class="sides" role="group" aria-label={tr?"Kaset yüzü":"Cassette side"} hidden>
+                {sides.map((label,i)=><button aria-pressed={i===0?"true":"false"} aria-controls={i?"stack":"flow"}>
+                    <b>{i?"B":"A"}</b> {label}
+                </button>)}
+            </div>
+        </header>
+        <div class="machine">
+            <div class="deck">
+                <svg class="cassette" viewBox="0 0 540 348" fill="#11100f" aria-hidden="true">
+                    <defs>
+                        <pattern id="hatch" patternUnits="userSpaceOnUse" width="5" height="5">
+                            <rect width="5" height="5" fill="#fffaf0"/>
+                            <circle r="1.2" cx="1" cy="1"/><circle r="1.2" cx="3.5" cy="3.5"/>
+                        </pattern>
+                        <g id="screw"><circle r="7" fill="#fffaf0"/><path d="M-4 0H4M0-4V4" stroke="#111" stroke-width="2.5" transform="rotate(35)"/></g>
+                    </defs>
+                    <rect x="11" y="16" width="520" height="326" rx="21" stroke="#fffaf0" stroke-width="3"/>
+                    <rect x="5" y="6" width="520" height="326" rx="21" stroke="#fffaf0" stroke-width="4"/>
+                    <rect x="22" y="27" width="486" height="235" rx="15" fill="var(--spot)"/>
+                    <path d="M22 100V42Q22 27 37 27H493Q508 27 508 42V100Z" fill="#fffaf0"/>
+                    <rect x="37" y="38" width="49" height="49" rx="5"/>
+                    <text class="letter" x="61" y="75" font-size="36" text-anchor="middle" fill="#fffaf0">A</text>
+                    <text x="105" y="80" font-size="49" letter-spacing="-2">{d.name}</text>
+                    <path transform="translate(437 45)" d={eePath}/>
+                    <path d="M22 103H508M22 226H508" stroke="#111" stroke-width="6"/>
+                    <path d="M22 136H508" stroke="#111" stroke-width="13"/>
+                    <path d="M22 169H508" stroke="#111" stroke-width="25"/>
+                    <path d="M22 201H508" stroke="#111" stroke-width="7"/>
+                    <rect x="73" y="111" width="384" height="109" rx="54" stroke="#fffaf0" stroke-width="3"/>
+                    <rect x="184" y="139" width="162" height="52" rx="4" fill="url(#hatch)"/>
+                    <rect x="190" y="146" width="150" height="38" rx="3"/>
+                    <rect class="meter" x="195" y="151" width="140" height="28" rx="1" fill="var(--spot)"/>
+                    {Array.from({length:17},(_,i)=><rect x={201+i*8} y="151" width="3" height="28"/>)}
+                    {[129,401].map(x=><g transform={`translate(${x} 165)`}>
+                        <circle r="42" fill="#fffaf0"/><circle r="34"/>
+                        <g class="wheel">
+                            {Array.from({length:8},(_,i)=><path d="M-5 -36H5V-21H-5Z" transform={`rotate(${45*i})`} fill="#fffaf0"/>)}
+                        </g>
+                        <circle r="11" fill="var(--spot)"/>
+                    </g>)}
+                    <g font-size="15" font-family="var(--font-mono)">
+                        <text x="38" y="250">STEREO</text>
+                        <text x="264" y="250" text-anchor="middle">EMIRCYN RECORDS</text>
+                        <text x="492" y="250" text-anchor="end">{d.year}</text>
+                    </g>
+                    <path d="M95 330 114 278H417L435 330Z" fill="url(#hatch)"/>
+                    <path d="M101 331 118 282H413L429 331Z" stroke="#111" fill="none" stroke-width="3"/>
+                    {[141,187,343,389].map(x=><circle cx={x} cy="311" r="10"/>)}
+                    <use href="#screw" x="265" y="302"/>
+                    {[20,510].map(x=><><use href="#screw" x={x} y="21"/><use href="#screw" x={x} y="316"/></>)}
+                </svg>
+                <div class="transport" hidden>
+                    <button class="previous" aria-label={tr?"Önceki adım":"Previous step"}><svg viewBox="0 0 20 20"><path d="M2 3H5V17H2ZM17 3 6 10 17 17Z"/></svg></button>
+                    <button class="play-steps" aria-pressed="false">
+                        <svg viewBox="0 0 20 20"><path d="M4 2V18L18 10Z"/><path d="M4 3H8V17H4ZM12 3H16V17H12Z"/></svg>
+                        <span>{tr?"Akışı oynat":"Play steps"}</span><span>{tr?"Duraklat":"Pause"}</span>
+                    </button>
+                    <button class="forward" aria-label={tr?"Sonraki adım":"Next step"}><svg viewBox="0 0 20 20"><path d="M15 3H18V17H15ZM3 3V17L14 10Z"/></svg></button>
+                    <output>01 / {pad(d.trace.length)}</output>
+                </div>
+            </div>
+            <div class="notes">
+                <div id="flow">
+                    <h3 class="pretty">{c.traceTitle}</h3>
+                    <ol aria-live="polite">
+                        {d.trace.map((key,i)=><li>
+                            <button class="step" aria-current={i===0?"step":undefined}>
+                                <span class="num">{pad(i+1)}</span>
+                                <span><b>{layers[key]}</b>{c.traceSteps[i]}</span>
+                            </button>
+                        </li>)}
+                    </ol>
+                </div>
+                <div id="stack">
+                    <h3>{t("detail.stack")}</h3>
+                    {d.tiers.map((tier,i)=><details open={i===0}>
+                        <summary><span class="num">{pad(i+1)}</span><span><b>{layers[tier.key]}</b>{c.tiers[tier.key]?.runs}</span></summary>
+                        <p>{c.tiers[tier.key]?.does}</p>
+                        <p class="tech">{tier.tech.join(" · ")}</p>
+                    </details>)}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<script>
+    document.addEventListener("astro:page-load", () => {
+        const root = document.querySelector<HTMLElement>(".tape");
+        if (!root) return;
+        const sides = root.querySelectorAll("header button");
+        const steps = root.querySelectorAll<HTMLButtonElement>(".step");
+        const play = root.querySelector<HTMLButtonElement>(".play-steps")!;
+        const controls = root.querySelector<HTMLElement>(".transport")!;
+        const count = root.querySelector("output")!;
+        const cassette = root.querySelector("svg.cassette")!;
+        const meter = root.querySelector<SVGRectElement>(".meter")!;
+        let timer = 0;
+        let current = 0;
+        const stop = () => {
+            clearInterval(timer);
+            timer = 0;
+            play.setAttribute("aria-pressed","false");
+        };
+        const select = (n:number) => {
+            current = (n + steps.length) % steps.length;
+            steps.forEach((s,i)=> i === current ? s.setAttribute("aria-current","step") : s.removeAttribute("aria-current"));
+            count.value = String(current+1).padStart(2,"0")+" / "+String(steps.length).padStart(2,"0");
+            meter.style.transform = "scaleX("+((current+1)/steps.length)+")";
+        };
+        const flip = (back:boolean) => {
+            stop();
+            root.classList.toggle("side-b",back);
+            controls.hidden = back;
+            root.querySelector<HTMLElement>("#flow")!.hidden = back;
+            root.querySelector<HTMLElement>("#stack")!.hidden = !back;
+            cassette.querySelector(".letter")!.textContent = back ? "B" : "A";
+            sides.forEach((btn,i) => btn.setAttribute("aria-pressed",String(back===!!i)));
+        };
+        root.querySelector<HTMLElement>(".sides")!.hidden = false;
+        flip(false);
+        select(0);
+        sides.forEach((button,i)=>button.addEventListener("click",()=>flip(i===1)));
+        steps.forEach((step,i)=>step.onclick=()=>{ stop(); select(i); });
+        root.querySelector<HTMLButtonElement>(".previous")!.onclick=()=>{ stop(); select(current-1); };
+        root.querySelector<HTMLButtonElement>(".forward")!.onclick=()=>{ stop(); select(current+1); };
+        play.onclick = () => {
+            if (timer) return stop();
+            if (current === steps.length-1) select(0);
+            play.setAttribute("aria-pressed","true");
+            timer = window.setInterval(()=>{
+                select(current+1);
+                if (current === steps.length-1) stop();
+            }, 4300);
+        };
+        document.addEventListener("visibilitychange", stop);
+        const io = new IntersectionObserver(([entry]) => { if (!entry.isIntersecting) stop(); });
+        io.observe(root);
+        document.addEventListener("astro:before-swap",()=>{stop();io.disconnect();document.removeEventListener("visibilitychange",stop);},{once:true});
+    });
+</script>
+<style>
+    .tape {
+        background:var(--color-room); color:var(--color-paper);
+        --g-accent:var(--spot); --rule:1px solid #fff4;
+        padding-block:clamp(6.1rem,6.8vw,8rem) clamp(3.6rem,6.3vw,7.5rem);
+    }
+    header,.sides:not([hidden]),.sides button,.transport:not([hidden]),.transport button { display:flex; align-items:center; }
+    header { justify-content:space-between; gap:1.65rem; flex-wrap:wrap; margin-bottom:clamp(2rem,4.8vw,5rem); }
+    h2 { color:var(--spot); font-size:clamp(2.9rem,6.6vw,7.2rem); letter-spacing:-.058em; }
+    button,summary { cursor:pointer; }
+    .sides { padding:4px; border:var(--rule); border-radius:6rem; }
+    .sides button { gap:.6em; padding:.68em 1.18em; border-radius:4rem; font-variation-settings:"wght" 610; line-height:1.1; }
+    .sides b { border:1px solid; padding:.12em .28em; font:500 .8em var(--font-mono); }
+    .sides button[aria-pressed=true] { background:var(--spot); color:#111; }
+    @media (hover:hover) { .sides button[aria-pressed=false]:hover { color:var(--spot); } }
+    .machine { overflow-wrap:anywhere; display:grid; grid-template-columns:41% 51%; justify-content:space-between; align-items:start; }
+    .deck { position:sticky; top: max(7rem,calc(50svh - 14vw)); padding-top:1.4rem; }
+    .cassette { display:block; width:100%; rotate:-5deg; transition:transform .62s var(--ease-out),rotate .62s var(--ease-out); font-variation-settings:"wght" 790; }
+    .side-b .cassette { rotate:4deg; transform:perspective(900px) rotateY(360deg); }
+    .meter { transform-box:fill-box; transform-origin:left; transition:transform .5s var(--ease-out); }
+    .wheel { transform-box:fill-box; transform-origin:center; }
+    .deck:has([aria-pressed=true]) .wheel { animation:wheel 2.6s linear infinite; }
+    @keyframes wheel { to { transform:rotate(360deg); } }
+    .transport { margin-top:3.5rem; justify-content:center; gap:.68rem; }
+    .transport button { justify-content:center; gap:.6rem; min-height:2.85rem; min-width:2.85rem; border-radius:.4rem; background:var(--color-paper); color:#111; box-shadow:0 4px #aaa49a; font-variation-settings:"wght" 620; }
+    .transport .play-steps { background:var(--spot); min-width:10rem; box-shadow:0 4px color-mix(in srgb,var(--spot) 55%,black); }
+    .transport button:hover { translate:0 -2px; }
+    .transport button:active { translate:0 3px; box-shadow:none; }
+    .transport svg { width:1.2em; fill:currentColor; }
+    .play-steps[aria-pressed=false] :is(span:last-child,path:last-child),
+    .play-steps[aria-pressed=true] :is(span:first-of-type,path:first-child) { display:none; }
+    output { font:.9rem var(--font-mono); margin-left:1rem; }
+    h3 { font-size:clamp(1.7rem,3.1vw,3.4rem); letter-spacing:-.045em; font-variation-settings:"wght" 655; line-height:1.07; margin-bottom:1.6rem; }
+    li,details { border-top:var(--rule); }
+    li:last-child, details:last-child { border-bottom:var(--rule); }
+    .step,summary { width:100%; text-align:left; display:flex; align-items:center; gap:1.25rem; padding-block:1.15rem; font-size:clamp(1rem,1.32vw,1.35rem); line-height:1.35; letter-spacing:-.012em; }
+    .step { color:#c7c5bf; transition:color .25s; }
+    .step:hover,.step[aria-current] { color:var(--color-paper); }
+    .num { display:grid; place-items:center; width:2.4rem; aspect-ratio:1; flex:none; border-radius:50%; border:var(--rule); font:500 .86rem var(--font-mono); }
+    .notes b { display:block; font:500 .69rem var(--font-mono); text-transform:uppercase; letter-spacing:.1em; margin-bottom:.36rem; }
+    .step[aria-current] b,details[open] b { color:var(--spot); }
+    .step[aria-current] .num,details[open] .num,.step:hover .num { background:var(--spot); color:var(--color-room); border-color:transparent; }
+    summary { font-variation-settings:"wght" 610; }
+    summary::-webkit-details-marker { display:none; }
+    summary::after { content:"+"; margin-left:auto; font-size:1.55rem; color:var(--spot); }
+    details[open] summary::after { rotate:45deg; }
+    details p { margin:0 0 1.2rem 3.65rem; color:var(--color-bone-soft); }
+    details .tech { color:var(--spot); font: .83rem/1.6 var(--font-mono); }
+    @media (max-width:1020px) {
+        .transport { gap:.45rem; }
+        .transport .play-steps { min-width:8rem; font-size:.92rem; }
+        output { margin-left:.3rem; font-size:.72rem; }
+    }
+    @media (max-width:830px) {
+        .machine { grid-template-columns:100%; gap:2.4rem; }
+        .deck { position:static; width:min(87%,37svh,24rem); justify-self:center; padding:0; }
+        .transport { margin-top:1.8rem; }
+        .sides { font-size:.87rem; }
+        .step,summary { gap:1rem; padding-block:.95rem; }
+        details p { margin-left:3.4rem; }
+        .tape { overflow:clip; }
+        .machine:has(.transport:not([hidden])) #flow ol { display:grid; }
+        .machine:has(.transport:not([hidden])) #flow li { grid-area:1/1; visibility:hidden; border-bottom:var(--rule); }
+        .machine:has(.transport:not([hidden])) #flow li:has([aria-current]) { visibility:visible; }
+        .step[aria-current] { animation:step-in .38s var(--ease-out); }
+        @keyframes step-in { from { opacity:0; translate:0 8px; } }
+    }
+    @media (max-width:400px) {
+        .deck { width:min(96%, 41svh); }
+        .transport { gap:.35rem; }
+        output { font-size:.65rem; margin-left:0; }
+    }
+</style>

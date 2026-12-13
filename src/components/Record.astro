@@ -1,171 +1,100 @@
 ---
+import studio from "@/assets/images/studio.svg?url";
 import { useTranslations, type Locale } from "@/i18n/utils";
 
 const lang = (Astro.currentLocale || "en") as Locale;
 const t = useTranslations(lang);
-
 type Entry = { org: string; detail: string; period: string };
-const positions = t("record.positions") as Entry[];
-const education = t("record.education") as Entry[];
+const history = [
+    { heading: t("record.workHeading"), items: t("record.positions") as Entry[] },
+    { heading: t("record.educationHeading"), items: t("record.education") as Entry[] },
+];
 const body = t("about.body") as string[];
 ---
-
-<!-- Act 4. The one hard cut to paper. The only act on the page with no
-     ambient motion: reveals on entry, then nothing moves. The quiet before
-     the close is authored, not dead. -->
-<section
-    id="record"
-    class="paper ground-paper"
-    data-paper
-    data-thread-stop={t("thread.record")}
-    aria-labelledby="record-heading"
->
-    <div class="shell paper__inner">
-        <div class="paper__about" data-reveal>
-            <h2 id="approach-heading" class="label paper__label">
-                {t("about.label")}
-            </h2>
-            <div class="paper__body">
-                {body.map((p) => <p class="pretty">{p}</p>)}
+<section id="record" class="paper ground-paper" data-paper data-thread-stop={t("thread.record")} aria-labelledby="about-heading">
+    <div class="shell studio">
+        <aside>
+            <img class="scene" src={studio} alt="" width="600" height="560" loading="lazy" />
+        </aside>
+        <article>
+            <div class="intro" data-reveal>
+                <h2 class="display" id="about-heading">{t("about.label")}</h2>
+                {body.map(p => <p class="pretty">{p}</p>)}
             </div>
-        </div>
-
-        <hr class="rule-strong" />
-
-        <div class="paper__grid" data-reveal>
-            <h2 id="record-heading" class="label paper__label">
-                {t("record.label")}
-            </h2>
-
-            <div class="paper__col">
-                <h3 class="label paper__sub">{t("record.workHeading")}</h3>
-                <ul class="register">
-                    {
-                        positions.map((e) => (
-                            <li class="register__row">
-                                <span class="register__org">{e.org}</span>
-                                <span class="register__detail">{e.detail}</span>
-                                <span class="label register__period">{e.period}</span>
-                            </li>
-                        ))
-                    }
-                </ul>
+            <div class="printout">
+                <div class="sheet">
+                    {history.map(group => (
+                        <section>
+                            <h3 class="display">{group.heading}</h3>
+                            <ul>
+                                {group.items.map(e => (
+                                    <li data-reveal>
+                                        <p class="period">{e.period}</p>
+                                        <h4>{e.org}</h4>
+                                        <p class="detail">{e.detail}</p>
+                                    </li>
+                                ))}
+                            </ul>
+                        </section>
+                    ))}
+                    <footer>EMİRCAN ERDEMCİ <span aria-hidden="true"></span> EE–01</footer>
+                </div>
             </div>
-
-            <div class="paper__col">
-                <h3 class="label paper__sub">{t("record.educationHeading")}</h3>
-                <ul class="register">
-                    {
-                        education.map((e) => (
-                            <li class="register__row">
-                                <span class="register__org">{e.org}</span>
-                                <span class="register__detail">{e.detail}</span>
-                                <span class="label register__period">{e.period}</span>
-                            </li>
-                        ))
-                    }
-                </ul>
-            </div>
-        </div>
+        </article>
     </div>
 </section>
 
 <style>
     .paper {
-        position: relative;
-        /* A fine dot screen: the only texture on the paper act. */
-        background-image: radial-gradient(rgba(25, 25, 25, 0.055) 0.5px, transparent 0.5px);
-        background-size: 5px 5px;
+        overflow: clip; isolation: isolate;
+        background-image: radial-gradient(#19191914 .7px, transparent .8px);
+        background-size: 6px 6px;
     }
-    .paper__inner {
-        display: grid;
-        gap: calc(var(--spacing) * 8);
-        padding-block: calc(var(--spacing) * 16) calc(var(--spacing) * 14);
+    .studio {
+        display:grid; grid-template-columns:42% 52%; justify-content:space-between;
+        padding-block: clamp(9rem,18svh,12rem) 8rem;
     }
-    .paper__about,
-    .paper__grid {
-        display: grid;
-        gap: calc(var(--spacing) * 4);
+    aside { position:sticky; top:max(8rem,calc(50svh - 18vw)); align-self:start; }
+    .scene { width:min(100%,66svh); margin:auto; }
+    .intro { display:grid; gap:1.6rem; padding-block:2.4vw 5rem; }
+    h2 { font-size:clamp(3.2rem,7.9vw,8.8rem); letter-spacing:-.062em; }
+    .intro p { font-size:clamp(1.25rem,2.05vw,2rem); line-height:1.31; letter-spacing:-.027em; }
+    .intro p:first-of-type { font-variation-settings:"wght" 540; }
+    .printout { filter:drop-shadow(1px 10px 11px #412c0d22); transform:rotate(1.5deg); }
+    .sheet {
+        background:linear-gradient(180deg,#fff 0%,#fcfaf2 49.9%,#edece4 50%,#fff 50.3%,#fff 100%);
+        padding:7% 10%; position:relative;
+        mask:conic-gradient(from 135deg at 50% 0,black 90deg,transparent 0) top / 16px 8px repeat-x,
+            linear-gradient(black 0 0) center / 100% calc(100% - 15px) no-repeat,
+            conic-gradient(from -45deg at 50% 100%,black 90deg,transparent 0) bottom / 16px 8px repeat-x;
     }
-    .paper__label,
-    .paper__sub {
-        margin: 0;
+    .sheet::before, .sheet::after {
+        content:""; position:absolute; top:2%; bottom:2%; width:6%;
+        background:radial-gradient(circle,#dfdacb 4px,#f2f1eb 4.8px,transparent 5.5px) center / 100% 22px repeat-y;
     }
-    .paper__body {
-        display: grid;
-        gap: calc(var(--spacing) * 3);
-        max-width: 46rem;
+    .sheet::before { left:0; border-right:1px dashed #0003; }
+    .sheet::after { right:0; border-left:1px dashed #0003; }
+    .sheet section+section { margin-top:2.4rem; }
+    h3 { font-size:clamp(1.9rem,3.3vw,3.6rem); margin-bottom:1.4rem; width:fit-content; background:linear-gradient(transparent 57%,var(--color-gold) 57%); }
+    li { border-top:1px dashed #0006; padding-block:1.25rem; }
+    .period, footer { font: 500 .81rem var(--font-mono); }
+    h4 { font-size:clamp(1.25rem,1.9vw,2.05rem); letter-spacing:-.035em; line-height:1.1; font-variation-settings:"wght" 670; margin:.46rem 0; }
+    .detail { color:#504e48; line-height:1.4; }
+    footer { display:flex; align-items:center; justify-content:space-between; border-top:2px solid; padding-top:1.25rem; }
+    footer span { width:38%; height:2rem; background:repeating-linear-gradient(90deg,#111 0 3px,transparent 3px 6px,#111 6px 7px,transparent 7px 9px,#111 9px 14px,transparent 14px 16px); }
+    @media screen {
+        [data-reveal-armed]:not([data-reveal-on]) > * { opacity:0; translate:0 1.4rem; }
+        [data-reveal] > * { transition: opacity .55s, translate .72s var(--ease-out); }
+        [data-reveal] > :nth-child(2) { transition-delay:.06s; }
+        [data-reveal] > :nth-child(3) { transition-delay:.12s; }
     }
-    .paper__body p {
-        margin: 0;
-        font-size: clamp(1.25rem, 2.4vw, 1.875rem);
-        line-height: 1.32;
-        font-variation-settings:
-            "wdth" 100,
-            "wght" 420;
-    }
-    .paper__body p:first-child {
-        font-variation-settings:
-            "wdth" 96,
-            "wght" 600;
-    }
-    .register {
-        list-style: none;
-        margin: 0;
-        padding: 0;
-        display: grid;
-    }
-    .register__row {
-        display: grid;
-        gap: 0.25rem;
-        padding-block: calc(var(--spacing) * 2);
-        border-top: 1px solid var(--g-rule);
-    }
-    .register__org {
-        font-variation-settings:
-            "wdth" 96,
-            "wght" 640;
-    }
-    .register__detail {
-        color: var(--g-ink-soft);
-        font-size: 0.95rem;
-    }
-    .register__period {
-        padding-top: 0.2rem;
-    }
-
-    /* Reveal: each direct child rises into place. Driven by --rv from JS. */
-    [data-reveal] > * {
-        opacity: calc(var(--rv, 1));
-        transform: translate3d(0, calc((1 - var(--rv, 1)) * 28px), 0);
-        transition:
-            opacity 700ms var(--ease-out),
-            transform 700ms var(--ease-out);
-    }
-    [data-reveal] > *:nth-child(2) {
-        transition-delay: 70ms;
-    }
-    [data-reveal] > *:nth-child(3) {
-        transition-delay: 140ms;
-    }
-    [data-reveal][data-reveal-armed] {
-        --rv: 0;
-    }
-    [data-reveal][data-reveal-on] {
-        --rv: 1;
-    }
-
-    @media (min-width: 900px) {
-        .paper__about {
-            grid-template-columns: 12rem 1fr;
-            gap: calc(var(--spacing) * 6);
-        }
-        .paper__grid {
-            grid-template-columns: 12rem 1fr 1fr;
-            gap: calc(var(--spacing) * 6);
-        }
-        .register__row {
-            grid-template-columns: 1fr;
-        }
+    @media (max-width:850px), (max-aspect-ratio:9/10) {
+        .studio { grid-template-columns:1fr; padding-block:8rem 4rem; }
+        aside { position:static; }
+        .scene { width:min(78%,23rem); }
+        .intro { gap:1rem; padding-block:3rem; }
+        .sheet { padding-block:2.5rem; }
+        .period, footer { font-size:.7rem; }
+        footer span { width:27%; }
     }
 </style>

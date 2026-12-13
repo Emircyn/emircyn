@@ -1,0 +1,113 @@
+---
+import studio from "@/assets/images/studio.svg?url";
+import { indexOf, type Project } from "@/lib/projects";
+interface Props { project: Project }
+const { project } = Astro.props;
+const { id:slug, data:{name,year} } = project;
+const index = indexOf(project);
+const horizon = [314,321,331,346,367,399,447,520];
+const tile = (x: number, y: number) => 250 + (y - 287) * x * .68;
+---
+<svg class="artwork" viewBox="0 0 500 500" aria-hidden="true" fill="currentColor">
+    <defs>
+        <path id={slug+"-star"} d="M0 -36 Q3 -4 28 0 Q3 3 0 36 Q-3 4 -28 0 Q-4 -3 0 -36"/>
+    </defs>
+    <g font-size="12" font-family="var(--font-mono)" letter-spacing="1">
+        <text x="20" y="28">EMIRCYN RECORDS</text>
+        <text x="250" y="28" text-anchor="middle">STEREO</text>
+        <text x="480" y="28" text-anchor="end">EE–{year}–{index}</text>
+    </g>
+    <path d="M20 38h460" stroke="currentColor" stroke-width="2"/>
+    <text x="14" y="153" textLength="464" lengthAdjust="spacingAndGlyphs"
+        font-size="156" letter-spacing="-9" style="font-variation-settings:'wdth' 95,'wght' 890">{name}</text>
+    {slug === "porch" ? <>
+        <circle cx="377" cy="258" r="86" fill="#fff8e8"/>
+        <path d="M0 314H500" stroke="currentColor" stroke-width="2"/>
+        {horizon.slice(1).map((b,i) => Array.from({length:16},(_,j) => {
+            const a = horizon[i], x = 2*j-16+i%2;
+            return <polygon points={`${tile(x,a)},${a} ${tile(x+1,a)},${a} ${tile(x+1,b)},${b} ${tile(x,b)},${b}`}/>
+        }))}
+        <path d="M191 391 0 465V431L105 391Z"/>
+        {Array.from({length:10},(_,i) =>
+            <path transform={`translate(${104+i*14} ${393-7*i}) scale(${1-i*.063})`}
+                d="M0 0v-124a98 98 0 0 1 196 0V0Z" fill={i%2?"var(--spot)":"currentColor"}/>)}
+        <path d="M245 331v-45a32 32 0 0 1 64 0v45Z" fill="currentColor"/>
+        <use href="#porch-star" x="277" y="296" fill="#fff8e8"/>
+        <use href="#porch-star" x="63" y="218"/>
+        <use href="#porch-star" transform="translate(91 253) scale(.46)"/>
+        <use href="#porch-star" transform="translate(409 247) scale(1.45)"/>
+        <use href="#porch-star" transform="translate(468 192) scale(.5)"/>
+    </> : slug === "parley" ? <>
+        <g transform="rotate(-12 250 335)">
+            {Array.from({length:7},(_,i)=><ellipse cx={296+i*5} cy={323+i*11} rx="175" ry="104" stroke="currentColor" stroke-width="5" fill="var(--spot)"/>)}
+            <path d="M366 432 420 503 311 457Z"/>
+            <path d="M-20 284C-20 138 392 149 392 282S171 409 140 396L21 447 62 376Q-20 352 -20 284"/>
+            {[132,227].map(x=><g class="eyes">
+                <ellipse cx={x} cy="284" rx="48" ry="70" fill="#fff8e8"/>
+                <ellipse cx={x+15} cy="287" rx="28" ry="46"/>
+                <circle cx={x+26} cy="269" r="9" fill="#fff8e8"/>
+            </g>)}
+        </g>
+        <use href="#parley-star" x="436" y="221"/>
+        <use href="#parley-star" transform="translate(67 213) scale(.65)"/>
+    </> : slug === "formadas" ? <>
+        {Array.from({length:13},(_,i)=><path d={`M-20 ${200+i*36}L345 ${235+i*13}L-20 ${220+i*40}Z`}/>)}
+        <g class="ball" transform="translate(307 337) rotate(-19)" stroke="currentColor" stroke-width="5" stroke-linejoin="round">
+            <circle r="147" fill="#fff8e8"/>
+            <path d="M0-66 63-20 39 54H-39L-63-20Z"/>
+            {Array.from({length:5},(_,i)=><g transform={`rotate(${i*72})`}>
+                <path d="M0-66V-108L-40-139Q0-153 40-139L0-108"/>
+                <path d="M40-139 71-98 120-81" fill="none"/>
+            </g>)}
+        </g>
+        <use href="#formadas-star" x="436" y="199"/>
+        <use href="#formadas-star" x="172" y="453"/>
+    </> : slug === "offhanger" ? <>
+        <g transform="rotate(12 220 355)">
+            {Array.from({length:9}, (_,i)=><path d={`M-30 ${240+i*29}h600`} stroke="currentColor" stroke-width="13"/>)}
+        </g>
+        <g class="shirt" transform="rotate(-14 250 340)" stroke="currentColor" stroke-width="6" stroke-linejoin="round">
+            <path fill="#fff8e8" d="M190 190 91 216 24 307 118 369 147 339 134 524H366L353 339 382 369 476 307 409 216 310 190Q250 243 190 190Z"/>
+            <path fill="none" d="M174 195Q250 303 326 195M147 339L158 300M353 339L342 300M35 294L128 355M371 355L465 294"/>
+            <circle cx="250" cy="359" r="78"/>
+            <g stroke="#fff8e8" stroke-width="17" fill="none">
+                <circle cx="223" cy="332" r="10"/><circle cx="277" cy="386" r="10"/><path d="M211 398 289 320"/>
+            </g>
+        </g>
+        <use href="#offhanger-star" x="442" y="219"/>
+    </> : slug === "inspireit" ? <>
+        <circle cx="244" cy="339" r="159" fill="#fff8e8"/>
+        <g stroke="currentColor" stroke-width="5" stroke-linejoin="round">
+            {[2,1,0].map(i=><g transform={`translate(250 ${260+63*i})`}>
+                <path d="M-151 0V35L0 111 151 35V0"/>
+                <path d="M0 76V111L151 35V0Z" fill="#fff8e8"/>
+                <path d="M-151 0 0-76 151 0 0 76Z" fill="var(--spot)"/>
+                <circle cx="-120" cy="32" r="5" fill="#fff8e8" stroke="none"/>
+                <circle cx="-103" cy="40" r="5" fill="#fff8e8" stroke="none"/>
+            </g>)}
+        </g>
+        <path class="cloud" d="M196 272a22 22 0 0 1 13-40q28-42 79-5 41-3 46 25-1 20-34 20Z"/>
+        <use href="#inspireit-star" x="73" y="208"/><use href="#inspireit-star" x="422" y="395"/>
+    </> : <>
+        <image href={studio} x="40" y="165" width="420" height="392"/>
+        <use href={`#${slug}-star`} x="419" y="218"/>
+    </>}
+</svg>
+
+<style>
+    .artwork { display:block; width:100%; background:var(--spot); color:#101010; }
+    @media (prefers-reduced-motion:no-preference) {
+        .artwork use { transform-box:fill-box; transform-origin:center; }
+        .artwork:hover use { animation:twinkle .72s var(--ease-out); }
+        .eyes, .ball, .shirt { transform-box:fill-box; transform-origin:center; }
+        .artwork:hover .eyes { animation:blink 1.15s ease; }
+        .artwork:hover .ball { animation:kick 1s var(--ease-out); }
+        .artwork:hover .shirt { animation:swing 1.15s var(--ease-out); }
+        .artwork:hover .cloud { animation:lift 1s var(--ease-out); }
+    }
+    @keyframes blink { 20%,47% { scale:1 .04; } 31%,55% { scale:1; } }
+    @keyframes kick { 44% { translate:0 -23px; rotate:45deg; } }
+    @keyframes swing { 28% { rotate:12deg; } 65% { rotate:-5deg; } }
+    @keyframes lift { 45% { translate:0 -20px; } }
+    @keyframes twinkle { 45% { scale:.55; rotate:85deg; } }
+</style>

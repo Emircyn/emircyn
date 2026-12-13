@@ -7,7 +7,7 @@ gsap.registerPlugin(ScrollTrigger);
 /* ---------------------------------------------------------------------------
    The scroll layer.
 
-   Five acts, one smooth-scroll instance, one ScrollTrigger per act. Two kinds
+   One smooth scroll instance for the entire page. Two kinds
    of motion live here and they are kept apart on purpose:
 
      scroll-driven   GSAP timelines, scrubbed. Own the outer plane elements.
@@ -19,11 +19,9 @@ gsap.registerPlugin(ScrollTrigger);
    static composition on its own.
 --------------------------------------------------------------------------- */
 
-const MOBILE = "(max-width: 767px)";
 const REDUCED = "(prefers-reduced-motion: reduce)";
 const FINE = "(hover: hover) and (pointer: fine)";
 
-const isMobile = () => window.matchMedia(MOBILE).matches;
 const isFine = () => window.matchMedia(FINE).matches;
 const q = <T extends HTMLElement>(sel: string, root: ParentNode = document) =>
   root.querySelector<T>(sel);
@@ -60,25 +58,46 @@ export function initPage() {
   ac = new AbortController();
   const signal = ac.signal;
   initReveals();
-  initServiceIndex();
+  const select = initAlbums();
   if (window.matchMedia(REDUCED).matches) return;
 
-  lenis = new Lenis({
-    duration: 1.1,
-    smoothWheel: true,
-    // Touch stays on the platform's own physics. Smoothing touch on iOS makes
-    // the page feel detached from the finger.
-    syncTouch: false,
-  });
-  lenis.on("scroll", ScrollTrigger.update);
-  const raf = (time: number) => lenis?.raf(time * 1000);
-  gsap.ticker.add(raf);
-  gsap.ticker.lagSmoothing(0);
-  later(() => {
-    gsap.ticker.remove(raf);
-    lenis?.destroy();
-    lenis = null;
-  });
+  const audio = q<HTMLAudioElement>("#music");
+  const pulse = q<HTMLElement>(".pulse");
+  const cover = q("[data-hero]");
+  if (audio && pulse && cover) {
+    // RMS of Side A in 40 ms windows. Reading the media clock keeps seeks and loops in sync.
+    const levels = "96642110067542124358763112101117664436675222432000866421100775432243577521121011176654366752224321118664311006754212435876321210111766443667522243210086633110023222123348552118643114437755432111322321866421100675421243587631121011176644366752224320008664211007754322435776211210111766543667522243311197343110078542124258733212101108733536853212432100865331100232221233495521186431144377554321025333218664211003321002334766211864311432775554210133200086642110077543224357752112101117665436675222432111966332110775421233595532121011086545277542124321008753221002232112334854211864311444746433211133232186642143311111100024347753211117674334432111101332866421443775432110233377532111144366455421113223328754213321111100002433865321100785433333211110133297343143276622211024338733211104437745522111322432865331332110100000254485532110087644233321111013328663313326844211002433865321100454765533211132243286642243311111000024347753211117674334432111101332973431432766222110243387332111044377455211113223218664214327753211104876643210111767433667522110133286642143377543111047766432101117664216675221322332966331332775321100495552321011086544277542111014329734314322222210004863532864311443775552211132243286642143211166532125334328643214332326674211101332866421333232665321243243286432144321166752113223328734314321106753212542432864320432232685321111133286533133223266532124339653211004447654432111322221866421433111665321253343286432144323266742111013328764213322326753212432432864211433211685421122243286633133211066532125434328643114332326754211111432875322432232665321243386432110045466553321113324328664214321111110004775643211111433110333210010133286642134311111000047756432111114331103332100101332865231332100111100495552331110043311124321011013328733314321101100004863632311110433110243110111121086642110067542124358763112101117664436675222432000866421100775432243577521121011176654366752224321119664211006754212435876311310111766443667522243200086642110077543224357752112101117665436675222432111";
+    let last = -1;
+    const beat = () => {
+      if (cover.hasAttribute("data-rest")) return;
+      const frame = Math.floor(audio.currentTime * 25) % levels.length;
+      if (frame === last) return;
+      const phase = Math.floor(frame / 100) % 5;
+      if (last < 0 || phase !== Math.floor(last / 100) % 5) pulse.dataset.phase = String(phase);
+      last = frame;
+      pulse.style.scale = String(.91 + Number(levels[frame]) * .019);
+    };
+    const play = () => gsap.ticker.add(beat);
+    const stop = () => gsap.ticker.remove(beat);
+    if (!audio.paused) play();
+    audio.addEventListener("playing", play, { signal });
+    audio.addEventListener("pause", stop, { signal });
+    later(stop);
+  }
+
+  if (isFine()) {
+    lenis = new Lenis({duration:1.1});
+    lenis.on("scroll", ScrollTrigger.update);
+    const raf = (time: number) => lenis?.raf(time * 1000);
+    gsap.ticker.add(raf);
+    gsap.ticker.lagSmoothing(0);
+    later(() => {
+      gsap.ticker.remove(raf);
+      lenis?.destroy();
+      lenis = null;
+    });
+    ambient();
+  }
   ScrollTrigger.config({ ignoreMobileResize: true });
 
   let ctx: gsap.Context | null = null;
@@ -91,31 +110,46 @@ export function initPage() {
     ctx?.revert();
     ctx = gsap.context(() => {
       hero();
-      work();
+      work(select);
+      const scene = q("#record .scene");
+      if (scene) gsap.fromTo(scene, {rotation: -7, scale: .85}, {
+        rotation: 4, scale: 1.04, ease: "none",
+        scrollTrigger: { trigger: "#record", start: "top 85%", end: "bottom bottom", scrub: .6 },
+      });
       close();
     });
     ScrollTrigger.refresh();
-    thread();
   };
 
   const start = () => {
+    if (signal.aborted) return;
     build();
+    lenis?.resize();
+    thread();
+    // The route may already have landed on a fragment before the scroll tracks were sized.
+    if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView({ behavior: "instant" });
     if (document.readyState !== "complete")
       window.addEventListener("load", () => ScrollTrigger.refresh(), { once: true, signal });
   };
   if (document.fonts?.status === "loaded") start();
   else document.fonts?.ready.then(start).catch(start);
 
-  ambient();
 
   // In-page links ride the smooth scroll instead of jumping.
   qa<HTMLAnchorElement>('a[href^="#"]:not(.thread__link)').forEach((a) => {
     a.addEventListener("click", (e) => {
-      const target = document.querySelector<HTMLElement>(a.getAttribute("href") || "");
-      if (!target) return;
+      const target = document.getElementById(a.hash.slice(1));
+      if (!target || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
       e.preventDefault();
-      lenis?.scrollTo(target, { duration: 1.4 });
-    });
+      history.replaceState(history.state, "", a.hash);
+      target.tabIndex = -1;
+      const focus = () => target.focus({ preventScroll: true });
+      if (lenis) lenis.scrollTo(target, { duration: 1.15, onComplete: focus });
+      else {
+        focus();
+        target.scrollIntoView({ behavior: "smooth" });
+      }
+    }, { signal });
   });
 
   let lastWidth = window.innerWidth;
@@ -137,92 +171,62 @@ function hero() {
   const pin = q("[data-hero-pin]");
   if (!root || !pin) return;
 
-  const mobile = isMobile();
-  const room = q("[data-hero-room]", root);
-  const figure = q("[data-hero-figure]", root);
-  const haze = q("[data-hero-haze]", root);
-  const line0 = q('[data-hero-line="0"]', root);
-  const line1 = q('[data-hero-line="1"]', root);
-  const meta = q("[data-hero-meta]", root);
-  const beat = q("[data-hero-beat]", root);
-  const span = mobile ? 1.7 : 2.3;
-
+  const stacked = matchMedia("(max-aspect-ratio: 5/4), (max-width: 767px)").matches;
+  gsap.set(root, { minHeight: "calc(max(100svh, 34rem) + 84svh)" });
   const tl = gsap.timeline({
     defaults: { ease: "none" },
     scrollTrigger: {
       trigger: root,
       start: "top top",
-      end: () => `+=${window.innerHeight * span}`,
-      pin,
-      pinSpacing: true,
-      scrub: 0.6,
+      end: () => "+=" + (root.offsetHeight - pin.offsetHeight),
+      scrub: 0.45,
       invalidateOnRefresh: true,
-      anticipatePin: 1,
     },
   });
-  root.setAttribute("data-scroll-ready", "");
-
-  // Far plane: the camera pushes in, slowly.
-  if (room) tl.fromTo(room, { scale: 1.06, yPercent: 0 }, { scale: 1.16, yPercent: -6, duration: 1 }, 0);
-
-  // The name splits and recedes into the wall. Two lines, two directions.
-  if (line0 && line1) {
-    tl.fromTo(line0, { xPercent: 0 }, { xPercent: mobile ? -70 : -26, duration: 1 }, 0);
-    tl.fromTo(line1, { xPercent: 0 }, { xPercent: mobile ? 70 : 18, duration: 1 }, 0);
-    // On a phone the name clears out before the beat arrives in its place.
-    tl.fromTo([line0, line1], { opacity: 1 }, { opacity: mobile ? 0 : 0.22, duration: mobile ? 0.3 : 0.5 }, mobile ? 0.12 : 0.35);
-  }
-
-  // Near plane: the figure comes forward, feet anchored.
-  if (figure)
-    tl.fromTo(
-      figure,
-      { yPercent: 0, scale: 1 },
-      { yPercent: mobile ? -7 : -6, scale: mobile ? 1.08 : 1.14, duration: 1 },
-      0,
-    );
-
-  // Haze thins as the room comes forward.
-  if (haze) tl.fromTo(haze, { opacity: 1 }, { opacity: 0.45, duration: 1 }, 0);
-
-  if (meta) tl.to(meta, { opacity: 0, yPercent: -40, duration: 0.25 }, 0.1);
-
-  // The second beat: arrives once the name has cleared, and holds.
-  if (beat) {
-    tl.fromTo(
-      beat,
-      { opacity: 0, y: 24 },
-      { opacity: 1, y: 0, duration: 0.25, ease: "power2.out" },
-      0.45,
-    );
-  }
+  tl.fromTo("[data-hero-meta], [data-social]", { opacity: 1, y: 0 }, { opacity: 0, y: -14, duration: .22 }, 0)
+    .to('[data-hero-line="0"]', { xPercent: -80, opacity: 0, duration: .55 }, 0)
+    .to('[data-hero-line="1"]', { xPercent: -12, opacity: 0, duration: .36 }, .04)
+    .to("[data-hero-figure]", { scale: 1.17, xPercent: 4, rotation: 4, duration: 1 }, 0)
+    .to("[data-hero-beat]", { opacity: 1, y: stacked ? -10 : -24, duration: .4, ease: "power2.out" }, .52);
 }
 
-/* --- Act 2: work --------------------------------------------------------
+function initAlbums() {
+  const tracks = qa("button[data-track]");
+  const albums = qa("button[data-album]");
+  const notes = qa("[data-notes]");
+  const select = (index: number) => {
+    tracks.forEach((track, i) => {
+      track.setAttribute("aria-pressed", String(i === index));
+      notes[i].hidden = albums[i].hidden = i !== index;
+      if (i !== index) albums[i].setAttribute("aria-pressed", "false");
+    });
+  };
+  tracks.forEach((track, i) => {
+    track.onclick = () => select(i);
+    const album = albums[i];
+    album.onclick = () => album.setAttribute("aria-pressed", String(album.getAttribute("aria-pressed") !== "true"));
+  });
+  return select;
+}
 
-   The act is pinned while the page scroll walks the line from print to print.
-   The line itself lives in darkroom.ts; this only tells it how far along the
-   act is, so the prints keep their own weight and swing. */
-
-function work() {
+function work(select: (index: number) => void) {
   const root = q("[data-work]");
   const pin = q("[data-work-pin]");
-  const room = q("[data-darkroom='home']", root ?? document);
-  if (!root || !pin || !room) return;
-  const stops = qa("[data-print]", room).length;
+  const count = qa("[data-track]").length;
+  if (!root || !pin || count < 2 || pin.offsetHeight > innerHeight + 2) return;
+  gsap.set(root, { minHeight: (100 + count * 48) + "svh" });
+  let current = -1;
   ScrollTrigger.create({
     trigger: root,
     start: "top top",
-    end: () => `+=${window.innerHeight * Math.max(1, stops - 1) * (isMobile() ? 0.6 : 0.75)}`,
-    pin,
-    pinSpacing: true,
-    invalidateOnRefresh: true,
-    anticipatePin: 1,
-    onUpdate: (self) => room.dispatchEvent(new CustomEvent("darkroom:progress", { detail: self.progress })),
+    end: () => "+=" + (root.offsetHeight - pin.offsetHeight),
+    onUpdate: ({ progress }) => {
+      const index = Math.min(count - 1, Math.floor(progress * count));
+      if (current !== index) select(index);
+      current = index;
+    },
   });
 }
-
-/* --- Act 5: the close ----------------------------------------------------- */
 
 function close() {
   const root = q("[data-close]");
@@ -258,20 +262,7 @@ function ambient() {
   const heroRoot = q("[data-hero]");
   const closeRoot = q("[data-close]");
 
-  // Pages without a hero or a close have nothing for this loop to do.
-  if (!heroPin && !closePin) return;
-  const fine = isFine();
-  let heroOn = !!heroRoot;
-  let closeOn = false;
-
-  if ("IntersectionObserver" in window) {
-    const io = new IntersectionObserver((entries) =>
-      entries.forEach((e) => (e.target === heroRoot ? (heroOn = e.isIntersecting) : (closeOn = e.isIntersecting))),
-    );
-    if (heroRoot) io.observe(heroRoot);
-    if (closeRoot) io.observe(closeRoot);
-    later(() => io.disconnect());
-  }
+  if (!heroRoot || !closeRoot || !heroPin || !closePin) return;
 
   // Pointer, normalised to -1..1 from the viewport centre, lerped.
   const target = { x: 0, y: 0 };
@@ -282,26 +273,28 @@ function ambient() {
   let magnetRect: DOMRect | null = null;
   let px = 0, py = 0;
 
-  if (fine) {
-    window.addEventListener(
-      "pointermove",
-      (e) => {
-        px = e.clientX;
-        py = e.clientY;
-        target.x = (e.clientX / window.innerWidth) * 2 - 1;
-        target.y = (e.clientY / window.innerHeight) * 2 - 1;
-        lightT.x = (e.clientX / window.innerWidth) * 100;
-        lightT.y = (e.clientY / window.innerHeight) * 100;
-      },
-      { passive: true, signal: ac!.signal },
-    );
-  }
+  window.addEventListener(
+    "pointermove",
+    (e) => {
+      px = e.clientX;
+      py = e.clientY;
+      target.x = (e.clientX / window.innerWidth) * 2 - 1;
+      target.y = (e.clientY / window.innerHeight) * 2 - 1;
+      lightT.x = (e.clientX / window.innerWidth) * 100;
+      lightT.y = (e.clientY / window.innerHeight) * 100;
+    },
+    { passive: true, signal: ac!.signal },
+  );
 
   const t0 = performance.now();
-  const tick = (now: number) => {
+  const tick = () => {
+    const heroOn = !heroRoot.hasAttribute("data-rest");
+    const closeOn = !closeRoot.hasAttribute("data-rest");
+    if (!heroOn && !closeOn) return;
+    const now = performance.now();
     const t = (now - t0) / 1000;
 
-    if (heroOn && heroPin) {
+    if (heroOn) {
       cur.x += (target.x - cur.x) * 0.06;
       cur.y += (target.y - cur.y) * 0.06;
       // Idle drift: two slow sines, never in phase, so the planes breathe.
@@ -313,16 +306,13 @@ function ambient() {
       heroPin.style.setProperty("--ay", ay.toFixed(4));
     }
 
-    if (closeOn && closePin) {
-      // With no pointer the light wanders on its own.
-      const wx = fine ? lightT.x : 40 + Math.sin(t * 0.18) * 22;
-      const wy = fine ? lightT.y : 55 + Math.cos(t * 0.14) * 18;
-      light.x += (wx - light.x) * 0.08;
-      light.y += (wy - light.y) * 0.08;
+    if (closeOn) {
+      light.x += (lightT.x - light.x) * 0.08;
+      light.y += (lightT.y - light.y) * 0.08;
       closePin.style.setProperty("--lx", `${light.x.toFixed(2)}%`);
       closePin.style.setProperty("--ly", `${light.y.toFixed(2)}%`);
 
-      if (fine && magnet) {
+      if (magnet) {
         if (!magnetRect || now % 30 < 16) magnetRect = magnet.getBoundingClientRect();
         const cx = magnetRect.left + magnetRect.width / 2;
         const cy = magnetRect.top + magnetRect.height / 2;
@@ -335,29 +325,9 @@ function ambient() {
       }
     }
 
-    if (live()) requestAnimationFrame(tick);
   };
-  requestAnimationFrame(tick);
-}
-
-/* --- Layers index --------------------------------------------------------
-
-   Not motion, so it runs whenever the line does. The print in the middle of
-   the line decides which layers are lit. */
-
-function initServiceIndex() {
-  const layers = q("[data-services]");
-  const room = q("[data-darkroom='home']");
-  if (!layers || !room) return;
-  const services = qa("[data-service]", layers);
-  const prints = qa("[data-print]", room);
-  room.addEventListener("darkroom:current", ((e: CustomEvent<number>) => {
-    const uses = (prints[e.detail]?.dataset.uses || "").split(" ");
-    // The end card is not a project: every layer comes back on.
-    const end = prints[e.detail]?.hasAttribute("data-print-end");
-    layers.toggleAttribute("data-live", !end);
-    services.forEach((s) => s.toggleAttribute("data-on", end || uses.includes(s.dataset.service || "")));
-  }) as EventListener);
+  gsap.ticker.add(tick);
+  later(() => gsap.ticker.remove(tick));
 }
 
 /* --- Reveals -------------------------------------------------------------- */
@@ -386,16 +356,15 @@ function thread() {
   const nav = q("[data-thread]");
   const line = q<SVGLineElement & HTMLElement>("[data-thread-line]");
   const list = q("[data-thread-stops]");
-  const bar = q("[data-bar]");
+
   const paper = q("[data-paper]");
-  const works = q("[data-work]");
-  const measureAct = q("[data-scrub-stage]");
-  const dots = !!q("[data-thread-dots]");
+  const cover = q("[data-hero]");
   if (!nav || !line || !list) return;
 
   const stops = qa("[data-thread-stop]");
   if (!stops.length) return;
   nav.hidden = false;
+  nav.setAttribute("data-thread-quiet", "");
 
   type Stop = { el: HTMLElement; li: HTMLElement; at: number };
   const rows: Stop[] = [];
@@ -412,6 +381,7 @@ function thread() {
     li.append(dot, a);
     list.append(li);
     a.addEventListener("click", (e) => {
+      if (!lenis) return;
       e.preventDefault();
       lenis?.scrollTo(el, { offset: 0, duration: 1.4 });
     });
@@ -435,7 +405,7 @@ function thread() {
     const total = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
     const p = Math.min(1, Math.max(0, window.scrollY / total));
     line.style.strokeDashoffset = String(1000 * (1 - p));
-    nav.toggleAttribute("data-thread-on", p > 0.015);
+    nav.toggleAttribute("data-thread-on", p > 0.015 && (!cover || cover.getBoundingClientRect().bottom < innerHeight * 0.4));
 
     let current: Stop | null = null;
     rows.forEach((r) => {
@@ -445,31 +415,15 @@ function thread() {
     });
     rows.forEach((r) => r.li.toggleAttribute("data-current", r === current));
 
-    // Over the work act the heading and layers sit at the page edge, so the
-    // thread keeps its line and dots and drops its labels until it has passed.
-    // Pages whose copy starts at the page edge keep the labels away for good.
-    // The work act and the measure's readings panel also start at the page
-    // edge, so over them the thread keeps its line and dots only.
-    if (dots) nav.setAttribute("data-thread-quiet", "");
-    else if (works || measureAct) {
-      const over = (el: HTMLElement | null) => {
-        if (!el) return false;
-        const rect = el.getBoundingClientRect();
-        return rect.top < window.innerHeight * 0.6 && rect.bottom > window.innerHeight * 0.3;
-      };
-      nav.toggleAttribute("data-thread-quiet", over(works) || over(measureAct));
-    }
-
-    // Ground: the thread and the bar re-ink over the paper act.
     if (paper) {
       const rect = paper.getBoundingClientRect();
       const mid = window.innerHeight * 0.5;
-      nav.toggleAttribute("data-thread-paper", rect.top < mid && rect.bottom > mid);
-      bar?.toggleAttribute("data-bar-paper", rect.top < 40 && rect.bottom > 40);
+      nav.toggleAttribute("data-thread-paper", rect.top < mid && (!!cover || rect.bottom > mid));
     }
   };
   update();
   ScrollTrigger.addEventListener("scrollEnd", update);
   later(() => ScrollTrigger.removeEventListener("scrollEnd", update));
-  lenis?.on("scroll", update);
+  if (lenis) lenis.on("scroll", update);
+  else window.addEventListener("scroll", update, { passive:true, signal:ac!.signal });
 }

@@ -1,511 +1,273 @@
 ---
 import { Image } from "astro:assets";
 import { useTranslations, type Locale } from "@/i18n/utils";
-import portrait from "@/assets/images/hero-portrait.png";
-import room from "@/assets/hero/room.jpg";
-import roomMobile from "@/assets/hero/room-m.jpg";
-import haze from "@/assets/hero/haze.jpg";
+import { site } from "@/config";
+import portrait from "@/assets/images/headphones.png";
 
 const lang = (Astro.currentLocale || "en") as Locale;
 const t = useTranslations(lang);
-
 const name = t("meta.name") as string;
-const [firstName, ...rest] = name.split(" ");
-const lastName = rest.join(" ");
-const ticker = t("hero.ticker") as string[];
-// Doubled so the strip can loop by translating half its own width.
-const strip = [...ticker, ...ticker];
+const [first, last] = name.split(" ");
 ---
 
-<!-- Act 1. Four planes, one light. The room is the far plane, the name is
-     printed on the wall, the figure stands in front of the name, and the haze
-     drifts in front of everything. Scroll separates them; the pointer and an
-     idle loop keep them breathing when the wheel stops. -->
-<section
-    id="hero"
-    class="hero grain"
-    data-hero
-    data-thread-stop={t("thread.hero")}
-    aria-labelledby="hero-name"
->
-    <div class="hero__pin" data-hero-pin>
-        <!-- Far plane -->
-        <div class="hero__plane hero__plane--room" data-hero-room>
-            <div class="hero__amb hero__amb--room">
-                <Image
-                    src={room}
-                    alt=""
-                    widths={[900, 1400, 2000, 2400]}
-                    sizes="100vw"
-                    loading="eager"
-                    fetchpriority="high"
-                    class="hero__room hero__room--wide"
-                />
-                <Image
-                    src={roomMobile}
-                    alt=""
-                    widths={[540, 810, 1080]}
-                    sizes="100vw"
-                    format="avif"
-                    quality={55}
-                    loading="eager"
-                    class="hero__room hero__room--tall"
-                />
+<section id="hero" class="hero" data-hero data-thread-stop={t("thread.hero")} aria-labelledby="hero-name">
+    <div class="poster grain" data-hero-pin>
+        <div class="art" data-hero-figure aria-hidden="true">
+            <div class="portrait">
+                <svg class="pulse" viewBox="0 0 1000 1000" fill="none" stroke="currentColor">
+                    <defs><linearGradient id="spectrum" x1="0%" y1="29%" x2="100%" y2="49%">
+                        <stop/><stop offset=".34"/><stop offset=".65"/><stop offset="1"/>
+                    </linearGradient>
+                    <path id="signal" stroke="url(#spectrum)" stroke-linecap="round" d={Array.from({ length: 128 }, (_, i) => {
+                        const a = Math.PI * i / 64;
+                        const r = 387 + Math.round(43 * (1 + Math.sin(7*a)) * (.65 + .35*Math.cos(27*a)) * (1 + .42 * Math.min(0,Math.sin(a))));
+                        const point = (d: number) => Math.round(500+d*Math.cos(a))+" "+Math.round(340+d*Math.sin(a));
+                        return "M"+point(373)+"L"+point(r);
+                    }).join("")}/>
+                    </defs>
+                    <use class="halo" href="#signal" stroke-width="19"/>
+                    <use href="#signal" stroke-width="8"/>
+                </svg>
+                <svg class="orbit" viewBox="16 -153 1000 1000" fill="none">
+                    <g transform="rotate(-31 485 366)" stroke="currentColor">
+                        <ellipse cx="485" cy="366" rx="539" ry="169" stroke-width="2"/>
+                        <ellipse cx="485" cy="366" rx="548" ry="159" stroke-width="1" transform="rotate(4 485 366)"/>
+                        <circle r="8" cx="86" cy="252" fill="currentColor"/>
+                    </g>
+                    <path class="spark" d="M813 61 Q785 122 866 122 Q815 125 813 183 Q809 127 759 122 Q810 118 813 61" fill="currentColor"/>
+                    <path class="spark" d="M43 497 Q44 531 72 533 Q44 535 43 567 Q41 535 13 533 Q41 531 43 497" fill="currentColor"/>
+                </svg>
+                <Image src={portrait} alt="" widths={[560, 780, 860, 1000, 1120, portrait.width]}
+                    sizes="(max-width: 767px) max(111vw, 66svh, 26rem), (max-aspect-ratio: 5/4) max(80vw, 78svh), (min-aspect-ratio: 2/1) max(107svh, 36rem), max(56vw, 106svh, 37rem)"
+                    loading="eager" fetchpriority="high" quality={93} class="figure" />
+                <svg class="marks" viewBox="0 0 1000 1000" fill="currentColor">
+                    <path d="M133 181L80 127Q80 120 95 118L136 179ZM110 207L35 183L41 169L112 204ZM108 234L57 242L54 230L109 231Z"/>
+                </svg>
             </div>
         </div>
-
-        <!-- Mid plane: the name, printed on the wall -->
-        <div class="hero__plane hero__plane--type">
-            <div class="shell hero__type">
-                <h1 id="hero-name" class="hero__name" lang="tr">
-                    <span class="hero__line" data-hero-line="0">
-                        <span class="hero__line-in">{firstName}</span>
+        <div class="copy">
+            <p class="role" data-hero-meta>
+                <svg width="32" height="32" viewBox="0 0 36 36" aria-hidden="true">
+                    <circle cx="18" cy="18" r="17" fill="currentColor"/>
+                    <g fill="var(--color-gold)">
+                        <circle cx="18" cy="18" r="7"/>
+                        <path d="M5 11a15 15 0 0 1 10-8l1 6a9 9 0 0 0-6 5zm26 14a15 15 0 0 1-10 8l-1-6a9 9 0 0 0 6-5z"/>
+                    </g>
+                    <circle cx="18" cy="18" r="2" fill="currentColor"/>
+                    <circle cx="18" cy="18" r="12" fill="none" stroke="currentColor" stroke-width="1.6"/>
+                </svg>
+                {t("meta.role")}
+            </p>
+            <h1 id="hero-name" aria-label={name} lang="tr">
+                {[first, last].map((word, i) => (
+                    <span class="line" data-hero-line={i} aria-hidden="true">
+                        <span>{word}</span>
                     </span>
-                    <span class="hero__line hero__line--lit" data-hero-line="1">
-                        <span class="hero__line-in">{lastName}</span>
-                    </span>
-                </h1>
+                ))}
+            </h1>
+            <div class="social" data-social>
+                {(["github", "linkedin"] as const).map((key) =>
+                    <a href={site[key]} target="_blank" rel="noreferrer">
+                        {t("contact." + key)}
+                        <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true">
+                            <path d="M3 17 17 3M4 3H17V16" stroke="currentColor" stroke-width="2.2" fill="none"/>
+                        </svg>
+                    </a>
+                )}
             </div>
         </div>
-
-        <!-- Near plane: the figure. Feet anchored to the bottom edge. -->
-        <div class="hero__plane hero__plane--figure" data-hero-figure>
-            <div class="hero__amb hero__amb--figure">
-                <Image
-                    src={portrait}
-                    alt={name}
-                    widths={[400, 560, 720, 1040, 1400, 1792]}
-                    sizes="(max-width: 767px) 78vw, 44vw"
-                    format="avif"
-                    quality={60}
-                    loading="eager"
-                    fetchpriority="high"
-                    class="hero__figure"
-                />
-            </div>
-        </div>
-
-        <!-- Front plane: haze, screen-blended, only ever moving -->
-        <div class="hero__plane hero__plane--haze" data-hero-haze aria-hidden="true">
-            <div class="hero__amb hero__amb--haze">
-                <Image
-                    src={haze}
-                    alt=""
-                    widths={[900, 1400, 1800]}
-                    sizes="100vw"
-                    loading="eager"
-                    class="hero__haze hero__haze--img"
-                />
-                <div class="hero__haze hero__haze--a"></div>
-            </div>
-        </div>
-
-        <!-- Copy layer -->
-        <div class="hero__plane hero__plane--copy">
-            <div class="shell hero__copy">
-                <div class="hero__meta" data-hero-meta>
-                    <span class="label label-accent">{t("meta.role")}</span>
-                    <span class="label">{t("meta.location")}</span>
-                </div>
-
-                <p class="hero__beat" data-hero-beat>
-                    <span class="hero__beat-in">{t("hero.beat")}</span>
-                </p>
-            </div>
-
-            <!-- An invitation to scroll: most visitors read the first screen as the
-                 whole page. A real link to the work, so it also works without JS;
-                 it fades out as soon as the page starts to move. -->
-            <a class="hero__cue" href="#work" data-hero-cue>
-                <span class="label hero__cue-text">{t("hero.scroll")}</span>
-                <span class="hero__cue-line" aria-hidden="true"><span class="hero__cue-drop"></span></span>
-            </a>
-
-            <div class="ticker hero__ticker" data-hero-ticker aria-hidden="true">
-                <div class="ticker__track">
-                    {
-                        strip.map((item) => (
-                            <span class="ticker__item label">
-                                <span class="hero__ticker-dot" />
-                                {item}
-                            </span>
-                        ))
-                    }
-                </div>
-            </div>
-        </div>
+        <p class="beat" data-hero-beat>{t("hero.beat")}</p>
+        <a class="cue" href="#work">
+            <span>
+                <svg viewBox="0 0 24 24" width="24" height="24" fill="none" aria-hidden="true">
+                    <path d="M12 2v19m-8-8 8 8 8-8" stroke="currentColor" stroke-width="2"/>
+                </svg>
+            </span>
+            {t("hero.scroll")}
+        </a>
+        <button type="button" class="sound" data-music hidden aria-pressed="false" aria-label={t("hero.sound")}>
+            <svg viewBox="0 0 120 120" aria-hidden="true">
+                <defs><path id="rim" d="M60 60m-44 0a44 44 0 1 1 88 0a44 44 0 1 1 -88 0"/></defs>
+                {["off","on"].map(state => (
+                    <text class={state}><textPath href="#rim" textLength="276">{(`•  ${t("hero." + state)}  `).repeat(3)}</textPath></text>
+                ))}
+            </svg>
+            <span aria-hidden="true">{[12,24,38,22,32,18,10].map((height,i) => <i style={`height:${height}%; animation-delay:-${i*137}ms`}/>)}</span>
+        </button>
     </div>
 </section>
 
 <style>
     .hero {
+        --g-accent: var(--color-room);
+        background: var(--color-gold);
+        color: var(--color-room);
         position: relative;
-        background: var(--color-room);
-        /* Reserved scroll travel for the pin. Overridden by the scroll layer
-           through the pin spacer; kept here so the no-JS page still has a
-           full-height hero and nothing else. */
         isolation: isolate;
     }
-
-    .hero__pin {
-        position: relative;
-        height: 100dvh;
-        min-height: 37.5rem;
+    .hero ::selection { background: var(--color-room); color: var(--color-gold); }
+    .poster {
+        position: sticky; top: 0;
+        height: 100svh;
+        min-height: 34rem;
         overflow: hidden;
+        display: flex;
+        align-items: center;
+        padding-inline: var(--edge);
     }
-
-    .hero__plane {
+    .poster::after { opacity: .37; }
+    .art {
+        pointer-events: none;
         position: absolute;
-        inset: 0;
-        will-change: transform;
+        left: 47.5vw;
+        top: 16%;
+        width: max(56vw, 106svh, 37rem);
+        transform-origin: 60% 33%;
     }
-
-    /* Inner wrapper the idle loop and the pointer drive. Separate from the
-       plane, which the scroll timeline owns, so the two transforms never
-       overwrite each other. */
-    .hero__amb {
-        position: absolute;
-        inset: 0;
-        transform: translate3d(
-            calc((var(--px, 0) * var(--amb-px, 0) + var(--ax, 0) * var(--amb-ax, 0)) * 1px),
-            calc((var(--py, 0) * var(--amb-py, 0) + var(--ay, 0) * var(--amb-ay, 0)) * 1px),
-            0
-        );
-        will-change: transform;
+    .portrait {
+        position: relative;
+        transform: translate3d(calc((var(--px,0) * 10 + var(--ax,0) * 4) * 1px), calc((var(--py,0) * 8 + var(--ay,0) * 5) * 1px), 0);
     }
-
-    /* --- Room ---------------------------------------------------------- */
-    .hero__amb--room {
-        --amb-px: -14;
-        --amb-py: -8;
-        --amb-ax: 6;
-        --amb-ay: 4;
-        inset: -4%;
-    }
-    .hero__room {
-        position: absolute;
-        inset: 0;
+    .figure {
         width: 100%;
-        height: 100%;
-        object-fit: cover;
-        object-position: 50% 50%;
-    }
-    .hero__room--tall {
-        display: none;
-    }
-
-    /* --- Name ---------------------------------------------------------- */
-    .hero__plane--type {
-        display: flex;
-        align-items: flex-end;
-    }
-    .hero__type {
-        padding-bottom: 10vh;
-    }
-    .hero__name {
-        margin: 0;
-        font-family: var(--font-display);
-        font-variation-settings:
-            "wdth" 76,
-            "wght" 800;
-        text-transform: uppercase;
-        font-size: clamp(5.5rem, 13.6vw, 15rem);
-        line-height: 0.84;
-        letter-spacing: -0.02em;
-        color: var(--color-bone);
-        display: grid;
-    }
-    .hero__line {
-        display: block;
-        white-space: nowrap;
-        will-change: transform;
-    }
-    .hero__line-in {
-        display: block;
-    }
-    .hero__line--lit {
-        color: var(--color-red-lit);
-        /* Sits a little in from the first line, like a second plate slipped. */
-        padding-inline-start: 0.14em;
-    }
-
-    /* --- Figure -------------------------------------------------------- */
-    .hero__plane--figure {
-        pointer-events: none;
-    }
-    .hero__amb--figure {
-        --amb-px: 10;
-        --amb-py: 4;
-        --amb-ax: -3;
-        --amb-ay: 2;
-    }
-    .hero__figure {
-        position: absolute;
-        right: 1.5vw;
-        bottom: -2%;
-        width: min(41vw, 37.5rem);
-        height: auto;
-        transform-origin: 50% 100%;
-        /* The cutout's own alpha edge, drawn in red. Two shadows, one on each
-           axis, cached by the compositor while held still. */
-        filter: drop-shadow(2px 0 0 var(--color-red-lit))
-            drop-shadow(-2px 0 0 var(--color-red-lit))
-            drop-shadow(0 2px 0 var(--color-red-lit))
-            drop-shadow(0 -2px 0 var(--color-red-lit))
-            drop-shadow(0 30px 40px rgba(0, 0, 0, 0.6));
-    }
-
-    /* --- Haze ---------------------------------------------------------- */
-    .hero__plane--haze {
-        pointer-events: none;
-        mix-blend-mode: screen;
-    }
-    .hero__amb--haze {
-        --amb-px: 26;
-        --amb-py: 16;
-        --amb-ax: 22;
-        --amb-ay: 10;
-        inset: -10%;
-    }
-    .hero__haze {
-        position: absolute;
-        inset: 0;
-        background-repeat: no-repeat;
-        will-change: transform, opacity;
-    }
-    .hero__haze--img {
-        width: 120%;
-        height: 120%;
-        inset: -10%;
-        object-fit: cover;
-        opacity: 0.85;
-        animation: haze-b 30s ease-in-out infinite alternate;
-    }
-    .hero__haze--a {
-        background-image:
-            radial-gradient(60% 45% at 18% 62%, rgba(255, 50, 71, 0.22), transparent 70%),
-            radial-gradient(40% 30% at 70% 30%, rgba(200, 200, 210, 0.08), transparent 70%);
-        animation: haze-a 18s ease-in-out infinite alternate;
-    }
-    @keyframes haze-a {
-        from {
-            transform: translate3d(-3%, 2%, 0) scale(1);
-        }
-        to {
-            transform: translate3d(3%, -2%, 0) scale(1.08);
-        }
-    }
-    @keyframes haze-b {
-        from {
-            transform: translate3d(2%, 3%, 0) scale(1.05);
-        }
-        to {
-            transform: translate3d(-4%, -1%, 0) scale(1);
-        }
-    }
-
-    /* --- Copy ---------------------------------------------------------- */
-    .hero__plane--copy {
-        pointer-events: none;
-        z-index: 3;
-    }
-    .hero__plane--copy a,
-    .hero__plane--copy .hero__ticker {
-        pointer-events: auto;
-    }
-    .hero__copy {
-        position: absolute;
-        inset: 0;
-        display: grid;
-        grid-template-rows: auto 1fr;
-        padding-top: calc(var(--spacing) * 11);
-    }
-    .hero__meta {
-        display: flex;
-        justify-content: space-between;
-        gap: calc(var(--spacing) * 2);
-        padding-top: calc(var(--spacing) * 1.5);
-        border-top: 1px solid var(--g-rule-strong);
-    }
-    .hero__beat {
-        align-self: start;
-        margin: 0;
-        margin-top: 12vh;
-        max-width: 22ch;
-        font-size: clamp(1.5rem, 3vw, 2.75rem);
-        line-height: 1.12;
-        font-variation-settings:
-            "wdth" 96,
-            "wght" 560;
-        text-wrap: balance;
-        opacity: 0;
-        transform: translate3d(0, 24px, 0);
-    }
-    .hero__beat-in {
-        display: block;
-    }
-
-    /* --- Scroll cue -----------------------------------------------------
-       A small pill above the ticker, on the figure's dark shirt so it reads
-       on every screen without touching the name. */
-    .hero__cue {
-        position: absolute;
-        right: var(--gutter);
-        bottom: calc(var(--spacing) * 8);
-        display: inline-flex;
-        align-items: center;
-        gap: 0.85rem;
-        padding: 0.7rem 0.95rem 0.7rem 1.1rem;
-        border: 1px solid rgba(241, 241, 239, 0.28);
-        border-radius: 999px;
-        background: rgba(11, 10, 10, 0.62);
-        -webkit-backdrop-filter: blur(8px);
-        backdrop-filter: blur(8px);
-        pointer-events: auto;
-        transition:
-            opacity 400ms var(--ease-out),
-            border-color 240ms var(--ease-out);
-    }
-    .hero__cue-text {
-        color: var(--color-bone);
-    }
-    /* A short run of the crimson thread with a drop sliding down it. */
-    .hero__cue-line {
         position: relative;
-        width: 2px;
-        height: 1.6rem;
-        overflow: hidden;
-        border-radius: 2px;
-        background: rgba(241, 241, 239, 0.2);
+        animation: enter 1.15s var(--ease-out) both;
     }
-    .hero__cue-drop {
+    .pulse {
+        position:absolute; width:100%; inset:0; transform-origin:50% 34%; transform:scaleY(.94); opacity:0; overflow:visible;
+        transition:opacity .25s, scale .085s linear;
+    }
+    .pulse .halo { opacity:.64; filter:blur(9px); }
+    @media (max-width:767px) { .pulse .halo { filter:blur(6px); } }
+    .pulse stop { transition:stop-color 1.7s ease-in-out; }
+    .pulse[data-phase="1"] { --a:#6515f4; --b:#1843ec; --c:#00a3bf; --d:#007253; }
+    .pulse[data-phase="2"] { --a:#007359; --b:#00b899; --c:#122037; --d:#bc1062; }
+    .pulse[data-phase="3"] { --a:#16120f; --b:#bc4205; --c:#fc1957; --d:#7623ef; }
+    .pulse[data-phase="4"] { --a:#de0049; --b:#7c1fff; --c:#1244ef; --d:#008fa7; }
+    .pulse stop:nth-child(1) { stop-color:var(--a,#ff3b15); }
+    .pulse stop:nth-child(2) { stop-color:var(--b,#ef006c); }
+    .pulse stop:nth-child(3) { stop-color:var(--c,#6a25ef); }
+    .pulse stop:nth-child(4) { stop-color:var(--d,#1545ec); }
+    .poster:has(.sound[aria-pressed=true]) .pulse { opacity:1; }
+    .marks, .orbit { transition:opacity .25s; }
+    .poster:has(.sound[aria-pressed=true]) :is(.marks,.orbit) { opacity:0; }
+    @media (max-width:767px) { .pulse { transform:scaleY(.97); } }
+    .orbit, .marks { position: absolute; inset: 0; width: 100%; overflow: visible; }
+    .orbit {
+        transform: translate3d(calc(var(--px,0) * -28px), calc(var(--py,0) * -20px),0) rotate(calc(var(--ax,0) * 4deg));
+    }
+    .orbit ellipse {
+        stroke-dasharray: 2500;
+        animation: draw 1.6s .12s var(--ease-out) both;
+    }
+    .spark, .marks path {
+        transform-box: fill-box;
+        transform-origin: center;
+        animation: pop .55s .62s cubic-bezier(.17,.84,.33,1.45) both;
+    }
+    .spark:last-child { animation-delay: .8s; }
+    .marks { transform-origin: top left; transform: translate(0,-7%) scale(.97) translate3d(calc(var(--px,0) * 13px), calc(var(--py,0) * 12px),0); }
+    .copy { position: relative; width: fit-content; }
+    .role, .social, .social a, .cue { display:flex; align-items:center; }
+    .role, .social, .cue {
+        font-variation-settings: "wght" 620;
+        letter-spacing: -.035em;
+        animation: enter .9s .35s var(--ease-out) both;
+    }
+    .role { gap: .65em; font-size: clamp(1.12rem, 1.65vw, 2rem); margin-bottom: 2.1vw; }
+    .role svg { width: 1.3em; height: 1.3em; animation: rotate 8s linear infinite; }
+    h1 {
+        margin-left: -.055em;
+        font-size: min(12.1vw, 23svh);
+        font-variation-settings: "wdth" 94, "wght" 815;
+        line-height: .825;
+        letter-spacing: -.05em;
+    }
+    .line { display: block; overflow: hidden; padding: .055em .1em .055em 0; margin-block: -.085em; }
+    .line span { display: block; animation: rise .96s cubic-bezier(.2,.8,.2,1) both; }
+    .line + .line span { animation-delay: .1s; }
+    .social { margin-top: 2.65vw; gap: 2rem; font-size: clamp(1rem,1.25vw,1.5rem); }
+    .social:focus-within { opacity: 1 !important; }
+    .social a { gap: .45em; padding-block: .35em; }
+    .social svg { transition: transform .35s var(--ease-out); width:.92em; }
+    .social a:hover svg { transform: translate(3px,-3px); }
+    .beat {
         position: absolute;
-        left: 0;
-        top: 0;
-        width: 2px;
-        height: 45%;
-        border-radius: 2px;
-        background: var(--color-red-lit);
-        box-shadow: 0 0 8px rgba(255, 50, 71, 0.8);
-        animation: cue-drop 1.6s cubic-bezier(0.65, 0, 0.35, 1) infinite;
-    }
-    @keyframes cue-drop {
-        from {
-            transform: translateY(-110%);
-        }
-        to {
-            transform: translateY(240%);
-        }
-    }
-    @media (hover: hover) {
-        .hero__cue:hover {
-            border-color: var(--color-red-lit);
-        }
-    }
-    /* Once the page moves, the cue has done its job. */
-    :global(html[data-scrolled]) .hero__cue {
+        max-width: 42%;
+        font-size: 3.6vw;
+        letter-spacing: -.032em;
+        line-height: 1.1;
+        font-variation-settings: "wght" 670;
         opacity: 0;
         pointer-events: none;
     }
-
-    /* The strip along the floor. Always moving, even when the page is not. */
-    .hero__ticker {
-        position: absolute;
-        left: 0;
-        right: 0;
-        bottom: 0;
-        padding-block: calc(var(--spacing) * 1.5);
-        border-top: 1px solid var(--g-rule);
-        background: linear-gradient(180deg, transparent, rgba(11, 10, 10, 0.7));
-        --ticker-dur: 48s;
-    }
-    .hero__ticker .label {
-        color: var(--color-bone-soft);
-        display: inline-flex;
-        align-items: center;
-        gap: 0.9rem;
-    }
-    .hero__ticker-dot {
-        width: 5px;
-        height: 5px;
+    .cue, .sound { position: absolute; bottom: max(4.6svh, 1.5rem); }
+    .cue { font-size: 1rem; gap: .9rem; }
+    .cue span {
+        display: grid;
+        place-items: center;
+        width: 3rem;
+        aspect-ratio: 1;
+        border: 1.6px solid;
         border-radius: 50%;
-        background: var(--color-red-lit);
-        flex: none;
+        overflow:hidden;
+        transition: color .3s, background .3s;
     }
-
-    /* --- Phone: the type sits above the figure, never behind it ---------- */
+    .cue:hover span { background: var(--color-room); color: var(--color-gold); border-color: var(--color-room); }
+    .cue svg { animation: drop 3s infinite; }
+    .sound {
+        right: var(--edge);
+        width: clamp(6.5rem, 8.7vw, 10rem);
+        aspect-ratio: 1;
+        background: var(--color-bone);
+        color: var(--color-room);
+        border-radius: 50%;
+        border: 2px solid;
+        box-shadow: 3px 4px var(--color-room);
+        cursor: pointer;
+        transition: transform .4s var(--ease-out), background .3s;
+        animation: enter .6s var(--ease-out) backwards;
+    }
+    .sound:focus-visible { outline-color: white; }
+    .sound:hover { transform: scale(1.09) rotate(-12deg); }
+    .sound:active { transform: scale(.94); }
+    .sound svg { width: 100%; animation: rotate 26s linear infinite; }
+    .sound text { font: 500 11.5px var(--font-mono); white-space: pre; }
+    .sound span { position:absolute; inset:0; display:flex; justify-content:center; align-items:center; gap:4%; }
+    .sound i { background: currentColor; width: 3.2%; border-radius: 1rem; }
+    .sound[aria-pressed=true] { background: var(--color-gold); }
+    .sound[aria-pressed=false] .on, .sound[aria-pressed=true] .off { display: none; }
+    .sound[aria-pressed=true] i { animation: wave .46s ease-in-out infinite alternate; }
+    @keyframes wave { from { transform:scaleY(.25); } to { transform:scaleY(1.25); } }
+    @keyframes draw { from { stroke-dashoffset: 2500; } }
+    @keyframes pop { from { transform: scale(0); } }
+    @keyframes rotate { to { transform: rotate(360deg); } }
+    @keyframes rise { from { transform: translateY(105%) skewY(4deg); } }
+    @keyframes enter { from { opacity: 0; transform: translateY(3rem); } }
+    @keyframes drop { 60%,100% { transform: translateY(0); } 75% { transform: translateY(160%); } 75.01% { transform: translateY(-160%); } 95% { transform: translateY(0); } }
+    @media (min-aspect-ratio: 2/1) and (min-width: 768px) {
+        .art { width: max(107svh, 36rem); left: auto; right: 0; }
+    }
+    @media (max-aspect-ratio: 5/4), (max-width: 767px) {
+        .poster { min-height: 40rem; align-items: flex-start; }
+        .art { width: max(80vw, 78svh); top: max(47%, 23rem); left: 26%; }
+        .copy { margin-top: max(14svh, 6rem); }
+        h1 { font-size: min(17vw, 16svh); }
+        .role { margin-bottom: 1.2rem; }
+        .beat { top: 16%; max-width: 80%; font-size: min(6vw, 5svh); }
+    }
     @media (max-width: 767px) {
-        .hero__room--wide {
-            display: none;
-        }
-        .hero__room--tall {
-            display: block;
-        }
-        .hero__plane--type {
-            align-items: flex-start;
-        }
-        .hero__type {
-            padding-top: 22vh;
-            padding-bottom: 0;
-        }
-        .hero__name {
-            font-size: clamp(4.2rem, 22vw, 6.4rem);
-        }
-        .hero__figure {
-            right: 50%;
-            transform: translateX(50%);
-            width: min(78vw, 360px);
-            bottom: 7%;
-        }
-        /* The beat is two sentences: smaller and wider on a phone, so it ends
-           above the figure's head instead of running down its face. */
-        .hero__beat {
-            margin-top: 7vh;
-            max-width: 24ch;
-            font-size: clamp(1.05rem, 4.6vw, 1.25rem);
-            line-height: 1.2;
-            text-shadow: 0 2px 18px rgba(11, 10, 10, 0.8);
-        }
-        .hero__copy {
-            padding-top: calc(var(--spacing) * 9);
-        }
-        .hero__cue {
-            bottom: calc(var(--spacing) * 7.5);
-            padding: 0.6rem 0.8rem 0.6rem 0.95rem;
-        }
-    }
-
-    /* Static composition. The scroll layer never runs, so the second beat is
-       shown from the start rather than hidden forever. */
-    @media (prefers-reduced-motion: reduce) {
-        .hero__cue-drop {
-            animation: none;
-            transform: translateY(75%);
-        }
-        .hero__beat {
-            opacity: 1;
-            transform: none;
-        }
-        .hero__haze {
-            animation: none;
-        }
-        .hero__line--lit {
-            opacity: 0.9;
-        }
-    }
-    @media (prefers-reduced-motion: reduce) and (max-width: 767px) {
-        /* Static phone composition: name, then the beat, then the figure,
-           each in its own band. */
-        .hero__type {
-            padding-top: 16vh;
-        }
-        .hero__beat {
-            margin-top: 30vh;
-            font-size: 1.05rem;
-        }
-        .hero__figure {
-            width: min(62vw, 300px);
-            bottom: -4%;
-        }
+        .poster { min-height: 35rem; }
+        .marks { transform: translate(0,-4%); }
+        .orbit { transform: translate(0,-7%); }
+        .art { top: max(46%, 18.5rem); width: max(111vw, 66svh, 26rem); left: 5%; }
+        .copy { margin-top: max(12svh, 5rem); }
+        h1 { font-size: min(24.5vw, 12.5svh); }
+        .role { font-size: 1rem; margin-bottom: 1rem; }
+        .social { font-size: .9rem; gap: 1.4rem; margin-top: 1.1rem; }
+        .sound { width: 5.5rem; bottom: 1.5rem; }
+        .cue { bottom: 1.5rem; font-size: 0; }
+        .cue span { background: var(--color-gold); }
+        .beat { max-width: 87%; font-size: 7vw; }
     }
 </style>

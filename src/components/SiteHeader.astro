@@ -2,131 +2,222 @@
 import { useTranslations, type Locale } from "@/i18n/utils";
 import { languages } from "@/i18n/ui";
 import { homePath, projectsPath, type Alternates } from "@/lib/projects";
+import { eePath } from "../../scripts/mark.mjs";
 
-interface Props {
-    /** This page in both languages, so the switch lands on the same page. */
-    alternates?: Alternates;
-}
-
+interface Props { alternates?: Alternates }
 const lang = (Astro.currentLocale || "en") as Locale;
 const t = useTranslations(lang);
 const { alternates = { en: homePath("en"), tr: homePath("tr") } } = Astro.props;
+// RMS levels per 500 ms of the 80-second loop.
+const peaks = [34,27,24,24,34,27,26,26,34,27,24,25,25,25,35,12,33,27,24,24,34,27,26,26,36,27,23,24,24,24,35,15,24,24,33,15,33,27,26,26,35,27,24,24,25,23,33,12,26,23,25,11,38,24,23,16,25,23,26,10,36,22,25,15,24,24,26,10,36,24,24,14,26,23,25,11,36,22,25,12,35,29,23,24,38,29,23,26,35,27,24,24,27,23,34,16,25,25,24,22,27,24,23,25,24,26,24,22,26,34,24,12,26,26,24,23,26,24,22,26,25,26,24,23,27,33,24,16,25,26,7,9,25,26,7,9,23,24,7,9,23,23,7,6,32,27,24,24,34,27,26,26,34,27,24,24,34,27,26,26];
 const here = Astro.url.pathname;
 const onHome = here === homePath(lang);
 const inProjects = here.startsWith(projectsPath(lang));
-// On the homepage the action scrolls to the close; elsewhere it opens mail.
-const ctaHref = onHome ? "#contact" : undefined;
-import { site } from "@/config";
 ---
 
-<!-- Fixed, minimal: wordmark, the projects, the language pair, one action.
-     It inverts itself over the paper grounds, driven from scroll.ts, and it
-     keeps its place across page changes (view-transition-name: bar). -->
-<header class="bar" data-bar>
-    <div class="shell bar__inner">
-        <a class="bar__mark label" href={homePath(lang)} aria-current={onHome ? "page" : undefined}>{t("meta.name")}</a>
-
-        <nav class="bar__nav" aria-label={t("thread.label")}>
-            <ul class="bar__langs">
-                {
-                    Object.entries(languages).map(([code, label]) => (
-                        <li>
-                            <a
-                                class="label bar__lang"
-                                href={alternates[code as Locale]}
-                                hreflang={code}
-                                lang={code}
-                                aria-current={code === lang ? "true" : undefined}
-                            >
-                                {label}
-                            </a>
-                        </li>
-                    ))
-                }
-            </ul>
-            <a class="label bar__link" href={projectsPath(lang)} aria-current={inProjects ? "page" : undefined}>
-                {t("header.projects")}
-            </a>
-            <a class="label bar__cta" href={ctaHref ?? `mailto:${site.email}`}>{t("contact.action")}</a>
-        </nav>
+<header class="bar" data-bar data-cover={onHome || undefined} data-bar-paper={here === projectsPath(lang) || undefined}
+    data-art={inProjects && here !== projectsPath(lang) || undefined} data-slug={inProjects ? here.slice(projectsPath(lang).length).split("/")[0] || undefined : undefined}>
+    <a class="mark" href={onHome ? "#hero" : homePath(lang)} aria-label={t("meta.name")}>
+        <svg width="46" height="32" viewBox="0 0 48 32" fill="currentColor" aria-hidden="true">
+            <path d={eePath}/>
+        </svg>
+        <span>emircyn</span>
+    </a>
+    <div class="place">
+        <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+            <circle cx="12" cy="12" r="10.6"/><ellipse cx="12" cy="12" rx="5" ry="10.6"/>
+            <path d="M1.5 12h21M3.3 6.2q8.7 3 17.4 0M3.3 17.8q8.7-3 17.4 0"/>
+        </svg>
+        Ankara, TR <time data-clock></time>
     </div>
+    <nav aria-label={t("thread.label")}>
+        <a class="link" href={onHome ? "#work" : projectsPath(lang)} aria-current={here === projectsPath(lang) ? "page" : undefined}>{t("header.projects")}</a>
+        <a class="link" href={onHome ? "#record" : homePath(lang) + "#record"}>{t("about.label")}</a>
+        <div class="langs">
+            {Object.entries(languages).map(([code,label]) =>
+                <a href={alternates[code as Locale]} aria-label={label} lang={code} hreflang={code}
+                    aria-current={code === lang ? "true" : undefined}>{code.toUpperCase()}</a>)}
+        </div>
+        <a class="contact" href="#contact">
+            {t("contact.label")}
+            <svg width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <path d="M3 17 17 3M4 3H17V16" stroke="currentColor" stroke-width="2.4"/>
+            </svg>
+        </a>
+    </nav>
 </header>
+<audio id="music" transition:persist preload="none" loop src="/media/side-a.mp3?v=4"></audio>
+<div class="player" hidden>
+    <button aria-label={t("hero.sound")} aria-pressed="false" class="play" data-music>
+        <svg width="18" height="18" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+            <path d="M5 2 18 10 5 18Z"/><path d="M4 3h4v14H4zm8 0h4v14h-4z"/>
+        </svg>
+    </button>
+    <span>emircyn <span class="side">/ Side A</span></span>
+    <div class="wave">
+        <svg viewBox="0 0 640 40" preserveAspectRatio="none" aria-hidden="true">
+            <defs><linearGradient id="played"><stop stop-color="var(--color-gold)"/><stop stop-color="#777572"/></linearGradient></defs>
+            <path fill="url(#played)" d={peaks.map((h,i)=>`M${4*i} ${20-h/2}h2.4v${h}h-2.4Z`).join("")}/>
+        </svg>
+        <input type="range" min="0" max="80" step="0.1" value="0" aria-label={lang==="tr"?"Parça konumu":"Track position"}/>
+    </div>
+    <span class="elapsed">0:00</span>
+</div>
+
+<script>
+    const clock = new Intl.DateTimeFormat("tr-TR", { timeZone: "Europe/Istanbul", timeStyle: "medium" });
+    document.addEventListener("astro:page-load", () => {
+        const audio = document.querySelector<HTMLAudioElement>("#music")!;
+        const controls = document.querySelectorAll<HTMLButtonElement>("[data-music]");
+        const player = document.querySelector<HTMLElement>(".player")!;
+        player.inert = !!document.querySelector("#hero");
+        player.hidden = false;
+        const seek = player.querySelector("input")!;
+        const elapsed = player.querySelector(".elapsed")!;
+        seek.oninput = () => {
+            audio.currentTime = seek.valueAsNumber;
+            progress();
+        };
+        const progress = () => {
+            seek.valueAsNumber = audio.currentTime;
+            elapsed.textContent = Math.floor(audio.currentTime / 60) + ":" + String(Math.floor(audio.currentTime % 60)).padStart(2,"0");
+            for (const stop of player.querySelectorAll("stop"))
+                stop.setAttribute("offset", String(audio.currentTime / Number(seek.max)));
+        };
+        progress();
+        audio.ontimeupdate = progress;
+
+        const sync = () => controls.forEach(b => b.setAttribute("aria-pressed", String(!audio.paused && !audio.error)));
+        audio.onplay = audio.onpause = audio.onerror = sync;
+        sync();
+        controls.forEach(button => {
+            button.hidden = false;
+            button.onclick = async () => {
+                if (!audio.paused && !audio.error) return audio.pause();
+                if (audio.error) audio.load();
+                try { await audio.play(); }
+                catch { sync(); }
+            };
+        });
+        const time = document.querySelector("[data-clock]")!;
+        const tick = () => time.textContent = clock.format(new Date());
+        tick();
+        const timer = setInterval(tick, 1000);
+        const bar = document.querySelector<HTMLElement>("[data-bar]")!;
+        const cover = document.querySelector("#hero");
+        const papers = Array.from(document.querySelectorAll("[data-paper]"));
+        const end = document.querySelector("#contact");
+        const detail = document.querySelector(".dhero");
+        const update = () => {
+            const dock = !cover || cover.getBoundingClientRect().bottom < innerHeight * .5;
+            player.inert = !dock;
+            bar.toggleAttribute("data-dock", dock);
+            const middle = bar.offsetHeight / 2 + (dock ? player.offsetHeight : 0);
+            bar.toggleAttribute("data-art", !!detail && detail.getBoundingClientRect().bottom > middle);
+            bar.toggleAttribute("data-cover", (!!cover && cover.getBoundingClientRect().bottom > middle) || (!!end && end.getBoundingClientRect().top <= middle));
+            bar.toggleAttribute("data-bar-paper", papers.some(paper => {
+                const rect = paper.getBoundingClientRect();
+                return rect.top <= middle && rect.bottom > middle;
+            }));
+        };
+        update();
+        window.addEventListener("scroll", update, { passive: true });
+        document.addEventListener("astro:before-swap", () => {
+            audio.ontimeupdate = null;
+            clearInterval(timer);
+            window.removeEventListener("scroll", update);
+        }, { once: true });
+    });
+</script>
 
 <style>
+    .player {
+        display:flex; align-items:center; gap:1rem; position:fixed; inset:0 0 auto; height:var(--deck-height);
+        padding-inline:var(--edge); background:var(--color-room); color:var(--color-bone); z-index:51;
+        font-size:.91rem; font-variation-settings:"wght" 680; transition:translate .32s var(--ease-out);
+    }
+    .player[hidden] { display:none; }
+    .player[inert] { translate:0 -100%; }
+    .bar, .player { --deck-height:2.75rem; }
+    .bar[data-dock] { translate:0 var(--deck-height); }
+
+    .play { cursor:pointer; display:grid; place-items:center; color:black; background:var(--color-gold); width:2.15rem; height:2.15rem; border-radius:50%; }
+    .play[aria-pressed=false] path:last-child, .play[aria-pressed=true] path:first-child { display:none; }
+    .side, .elapsed { font: .8rem var(--font-mono); color:var(--color-bone-soft); }
+    .wave { flex:1; height:2.2rem; position:relative; }
+    .wave svg, .wave input { width:100%; position:absolute; inset:0; height:100%; }
+    .wave input { opacity:0; cursor:pointer; }
+    .wave:focus-within { outline:2px solid var(--color-gold); }
+    @media(max-width:650px) {
+        .player { gap:.65rem; }
+        .side { display:none; }
+    }
     .bar {
+        --base: var(--color-room);
+        --fg: var(--color-bone);
         view-transition-name: bar;
         position: fixed;
-        inset: 0 0 auto 0;
+        inset: 0 0 auto;
         z-index: 50;
-        --bar-ink: var(--color-bone);
-        --bar-soft: var(--color-bone-soft);
-        --bar-accent: var(--color-red-lit);
-        color: var(--bar-ink);
-        transition: color 300ms var(--ease-out);
-        pointer-events: none;
-        /* A short fall-off of the ground behind the bar, so passing copy does
-           not print through the wordmark. Redrawn per ground. */
-        background: linear-gradient(180deg, rgba(11, 10, 10, 0.96) 0%, rgba(11, 10, 10, 0.8) 55%, transparent 100%);
-    }
-    .bar[data-bar-paper] {
-        background: linear-gradient(180deg, rgba(241, 241, 239, 0.97) 0%, rgba(241, 241, 239, 0.85) 55%, transparent 100%);
-    }
-    .bar[data-bar-paper] {
-        --bar-ink: var(--color-ink);
-        --bar-soft: var(--color-ink-soft);
-        --bar-accent: var(--color-red);
-    }
-    .bar__inner {
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: calc(var(--spacing) * 2);
-        padding-block: calc(var(--spacing) * 2.5);
+        padding: min(1rem, 20px) var(--edge);
+        color: var(--fg);
+        background: var(--base);
+        transition:translate .32s var(--ease-out), background-color .36s ease-in-out, color .23s ease-in-out .05s;
+        font-size: clamp(15.2px, 1.14vw, 20px);
+        font-variation-settings: "wght" 610;
+        letter-spacing: -.03em;
     }
-    .bar a {
-        pointer-events: auto;
+    .bar::after {
+        content: "";
+        position: absolute;
+        inset: 100% 0 auto;
+        height: .8em;
+        background-color: inherit;
+        mask-image: linear-gradient(black, transparent);
+        pointer-events: none;
     }
-    .bar .label {
-        color: var(--bar-soft);
-        transition: color 300ms var(--ease-out);
+    .bar[data-cover], .bar[data-bar-paper], .bar[data-art] {
+        --fg: var(--color-room);
+        --base: var(--color-paper);
+        --g-accent: var(--fg);
     }
-    .bar__mark {
-        color: var(--bar-ink) !important;
+    .bar[data-art] { --base:var(--spot); }
+    .bar[data-cover] { --base: var(--color-gold); }
+    nav, .mark, .place, .contact, .langs { display:flex; align-items:center; }
+    nav { gap: clamp(1.6rem, 3vw, 3em); }
+    .mark { gap: .35em; font-size: 1.55em; font-variation-settings:"wght" 800; letter-spacing:-.07em; }
+    .mark svg { width: 1.95em; transition: transform .4s var(--ease-out); }
+    .mark:hover svg { transform: skew(-10deg); }
+    .place { gap: .55em; font-size: .94em; }
+    time { font: 500 .89em var(--font-mono); letter-spacing:-.02em; min-width: 8ch; }
+    .langs { font: 500 .9em var(--font-mono); }
+    .langs a { padding: .65em .35em; }
+    .langs::before { content: "/"; order: 1; opacity:.5; }
+    .langs a:last-child { order: 2; }
+    .langs a:not([aria-current]):not(:hover) { opacity: .63; }
+    .langs a[aria-current] { text-decoration: underline; text-underline-offset: .28em; }
+    .link { position: relative; padding-block:.55em; }
+    .link::after { content:""; position:absolute; bottom:.4em; left:0; right:0; height:2px; background:currentColor; transform:scaleX(0); transform-origin:left; transition:transform .3s var(--ease-out); }
+    .link:hover::after, .link[aria-current]::after { transform:scaleX(1); }
+    .contact { gap: .9em; background: var(--fg); color: var(--base); padding:.72em 1.4em; border-radius: 5rem; transition: transform .3s var(--ease-out), background-color .23s ease-in-out .05s, color .36s ease-in-out; }
+    .contact svg { transition: transform .3s var(--ease-out); }
+    .contact:hover { transform: scale(1.05); }
+    .contact:hover svg { transform: rotate(45deg); }
+    .contact:active { transform:scale(.96); }
+    @media (scripting: none) { .bar { position:absolute; } }
+    @media (max-width: 900px) {
+        .place { display:none; }
+        nav { gap: 3vw; }
     }
-    .bar__nav {
-        display: flex;
-        align-items: center;
-        gap: calc(var(--spacing) * 4);
-    }
-    .bar__langs {
-        list-style: none;
-        margin: 0;
-        padding: 0;
-        display: flex;
-        gap: calc(var(--spacing) * 2);
-    }
-    .bar__lang[aria-current="true"] {
-        color: var(--bar-ink);
-        border-bottom: 1px solid var(--bar-accent);
-        padding-bottom: 0.2rem;
-    }
-    .bar__cta {
-        color: var(--bar-accent) !important;
-    }
-    .bar__link[aria-current="page"] {
-        color: var(--bar-ink);
-        border-bottom: 1px solid var(--bar-accent);
-        padding-bottom: 0.2rem;
-    }
-    @media (hover: hover) {
-        .bar__link:hover,
-        .bar__lang:hover {
-            color: var(--bar-ink);
-        }
-    }
-    @media (max-width: 767px) {
-        .bar__cta {
-            display: none;
-        }
+    @media (max-width: 650px) {
+        .bar { font-size: clamp(.76rem,3.3vw,.95rem); }
+        .mark span, .contact svg { display: none; }
+        .contact { padding:.7em .95em; }
+        .mark svg { width: 1.85em; }
+        nav { gap: 3.5vw; }
+        .langs { font-size: .93em; }
     }
 </style>

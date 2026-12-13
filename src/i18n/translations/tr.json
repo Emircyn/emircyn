@@ -6,33 +6,16 @@
   },
   "hero": {
     "beat": "Özenli arayüzler, sağlam altyapılar ve yapay zekâ entegrasyonlarıyla web ürünleri geliştiriyorum.",
-    "ticker": [
-      "Full stack geliştirme",
-      "Yapay zekâ özellikleri",
-      "Ankara",
-      "InspireIT",
-      "TypeScript",
-      "Next.js",
-      "Nuxt",
-      "Astro",
-      "Postgres",
-      "Supabase",
-      "Stripe",
-      "AI SDK",
-      "Workers AI",
-      "Cloudflare Workers",
-      "SQLite",
-      "Web performansı",
-      "Etkileşim tasarımı",
-      "2019’dan beri"
-    ],
-    "scroll": "Kaydırın"
+    "scroll": "Keşfetmek için kaydır",
+    "sound": "Müzik",
+    "on": "SES AÇIK",
+    "off": "SES KAPALI"
   },
   "about": {
     "label": "Hakkımda",
     "body": [
-      "Ankara’da yaşayan bir full stack AI mühendisiyim. InspireIT bünyesinde çalışıyor, arayüzden veritabanına web ürünleri geliştiriyorum.",
-      "2019’da web geliştirmeyle başladım. Frontend geçmişim, mobil kullanımı, performansı ve etkileşim ayrıntılarını ön planda tutmamı sağlıyor."
+      "Ben Emircan. Ankara’da yaşıyorum, InspireIT’te frontend geliştirici olarak çalışıyorum.",
+      "2019’da arayüzlerle başladım. Bugün bir ürünün veritabanından telefonda nasıl hissettirdiğine kadar her aşamasında çalışıyorum. Parley’de yapay zekâ sohbetini, Formadaş’ta futbol verilerini bir arayüze dönüştürdüm."
     ]
   },
   "record": {
@@ -42,17 +25,17 @@
     "positions": [
       {
         "org": "InspireIT Bilgi Teknolojileri Danışmanlık",
-        "detail": "Frontend geliştirici · Tam zamanlı · İstanbul",
+        "detail": "Frontend geliştirici · İstanbul",
         "period": "Nis 2024 - devam ediyor"
       },
       {
         "org": "GuruDesk.com",
-        "detail": "Frontend geliştirici · Tam zamanlı · Tallinn",
+        "detail": "Frontend geliştirici · Tallinn, Estonya",
         "period": "Şub 2023 - Nis 2024"
       },
       {
         "org": "Bilgeweb",
-        "detail": "Başlangıç düzeyi web geliştirici · Staj · Ankara",
+        "detail": "Junior web geliştirici · Ankara",
         "period": "Eyl 2019 - Haz 2020"
       }
     ],
@@ -91,6 +74,16 @@
     "skip": "İçeriğe geç"
   },
   "seo": {
+    "catalogue": "Web ve Yapay Zekâ Projeleri",
+    "catalogueAlt": "Emircan Erdemci’nin Porch, Parley ve Formadaş projelerinden ekran görüntüleri",
+    "projects": {
+      "porch": "Porch ile bağlantılarını tek sayfada topla ve tıklamaları takip et. Next.js ve Supabase ile canlı önizlemeyi ve sayfa düzenleyiciyi nasıl geliştirdiğimi incele.",
+      "parley": "Parley, hava tahmini ve hesaplama araçlarını bir araya getiren yapay zekâ sohbet uygulaması. Nuxt ve Cloudflare Workers AI ile yanıtların nasıl aktarıldığını keşfet.",
+      "formadas": "İki kulüpte de forma giyen futbolcuları bul ve kariyerlerini paylaş. Formadaş’ta Wikidata verilerini SQLite ile nasıl sorguladığımı incele.",
+      "offhanger": "Offhanger ile mağazalardaki giyim fırsatlarını beden, stok ve fiyat geçmişine göre karşılaştır. Farklı mağazalardaki aynı ürünleri nasıl eşleştirdiğimi incele.",
+      "inspireit": "InspireIT’in Türkçe ve İngilizce kurumsal sitesini Figma tasarımlarından WordPress temasına nasıl dönüştürdüğümü incele.",
+      "emircyn": "Kişisel portfolyomda plak kapaklarını, kasetleri ve kaydırma animasyonlarını Astro, SVG ve GSAP ile nasıl bir araya getirdiğimi keşfet."
+    },
     "title": "Emircan Erdemci | Full Stack AI Mühendisi",
     "description": "Ankara’da full stack AI mühendisi Emircan Erdemci. Next.js, Nuxt, veritabanı, ödeme sistemleri ve yapay zekâ entegrasyonlarıyla geliştirdiğim web ürünlerini inceleyin.",
     "imageAlt": "Emircan Erdemci’nin adı, full stack AI mühendisi unvanı ve çizim portresi",
@@ -203,7 +196,7 @@
     "problem": "İhtiyaç",
     "role": "Rolüm",
     "architecture": "Mimari",
-    "architectureNote": "Her parçanın çalıştığı yer. Kırmızı çizgi örnek akışı izliyor.",
+    "architectureNote": "Her parçanın çalıştığı yer. Çizgi örnek akışı izliyor.",
     "runs": "Çalıştığı yer",
     "trace": "Adım adım akış",
     "decisions": "Temel kararlar",

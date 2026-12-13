@@ -6,33 +6,16 @@
   },
   "hero": {
     "beat": "I build web products with thoughtful interfaces, solid backends and AI integrations.",
-    "ticker": [
-      "Full stack development",
-      "AI features",
-      "Ankara",
-      "InspireIT",
-      "TypeScript",
-      "Next.js",
-      "Nuxt",
-      "Astro",
-      "Postgres",
-      "Supabase",
-      "Stripe",
-      "AI SDK",
-      "Workers AI",
-      "Cloudflare Workers",
-      "SQLite",
-      "Web performance",
-      "Interaction design",
-      "Since 2019"
-    ],
-    "scroll": "Scroll"
+    "scroll": "Scroll to explore",
+    "sound": "Sound",
+    "on": "SOUND ON",
+    "off": "SOUND OFF"
   },
   "about": {
     "label": "About me",
     "body": [
-      "I'm a full stack AI engineer in Ankara, currently at InspireIT. I build web products from interface to database.",
-      "I started in web development in 2019. My frontend background keeps mobile layouts, performance and interaction details central to my work."
+      "I’m Emircan, a frontend developer at InspireIT based in Ankara.",
+      "I started with interfaces in 2019. Today I work on everything from the database to how an app feels on a phone. I built Parley around AI conversations and Formadaş around football data."
     ]
   },
   "record": {
@@ -42,17 +25,17 @@
     "positions": [
       {
         "org": "InspireIT Information Technologies Consultancy",
-        "detail": "Frontend Developer · Full-time · Istanbul",
+        "detail": "Frontend Developer · Istanbul",
         "period": "Apr 2024 to present"
       },
       {
         "org": "GuruDesk.com",
-        "detail": "Frontend Developer · Full-time · Tallinn",
+        "detail": "Frontend Developer · Tallinn, Estonia",
         "period": "Feb 2023 to Apr 2024"
       },
       {
         "org": "Bilgeweb",
-        "detail": "Junior Web Developer · Internship · Ankara",
+        "detail": "Junior Web Developer · Ankara",
         "period": "Sep 2019 to Jun 2020"
       }
     ],
@@ -91,6 +74,16 @@
     "skip": "Skip to content"
   },
   "seo": {
+    "catalogue": "Web and AI Projects",
+    "catalogueAlt": "Screenshots of Porch, Parley and Formadaş by Emircan Erdemci",
+    "projects": {
+      "porch": "Build a link page with live previews and track clicks in Porch. See how I built the editor and published pages using Next.js and Supabase.",
+      "parley": "Parley is an AI chat app with weather forecasts and calculations. See how I built streaming replies and interactive tools with Nuxt and Cloudflare Workers AI.",
+      "formadas": "Find footballers who played for two clubs and share their careers. Explore how Formadaş turns Wikidata records into searchable player histories with SQLite.",
+      "offhanger": "Compare clothing offers by size, stock and price history. See how I matched products across stores and calculated checkout prices for Offhanger.",
+      "inspireit": "See how I turned Figma designs into a bilingual WordPress theme for InspireIT’s data, cloud and infrastructure services.",
+      "emircyn": "Explore how I built my bilingual portfolio using Astro, SVG and GSAP, from illustrated record sleeves to interactive tapes and scroll animations."
+    },
     "title": "Emircan Erdemci | Full Stack AI Engineer",
     "description": "Emircan Erdemci, full stack AI engineer in Ankara. Explore web products built with Next.js, Nuxt, databases, Stripe payments and AI integrations.",
     "imageAlt": "Emircan Erdemci, full stack AI engineer in Ankara, with an illustrated portrait",
@@ -203,7 +196,7 @@
     "problem": "The challenge",
     "role": "My role",
     "architecture": "Architecture",
-    "architectureNote": "Where each part runs. Red follows the example flow.",
+    "architectureNote": "Where each part runs. Follow the line for a sample request.",
     "runs": "Runs on",
     "trace": "Step by step",
     "decisions": "Key decisions",

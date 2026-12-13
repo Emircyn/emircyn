@@ -3,6 +3,7 @@ interface Props {
     title?: string;
     description?: string;
     image?: string;
+    imageAlt?: string;
     canonicalURL?: URL | string;
     /** This page in both languages. Defaults to the two homepages. */
     alternates?: Alternates;
@@ -12,6 +13,7 @@ interface Props {
 }
 
 import { useTranslations } from "@/i18n/utils";
+import portrait from "@/assets/images/headphones.png";
 import { site } from "@/config";
 import { homePath, type Alternates } from "@/lib/projects";
 
@@ -21,6 +23,7 @@ const t = useTranslations(lang);
 const {
     title = t("seo.title"),
     description = t("seo.description"),
+    imageAlt = t("seo.imageAlt"),
     image = lang === "tr" ? "/og-image-tr.jpg" : "/og-image.jpg",
     canonicalURL = new URL(Astro.url.pathname, Astro.site),
     alternates = { en: homePath("en"), tr: homePath("tr") },
@@ -36,13 +39,13 @@ const homeURL = new URL(homePath(lang), Astro.site).href;
 const siteTitle =
     title === t("seo.title")
         ? title
-        : `${title} | ${t("seo.title").split("|")[0].trim()}`;
+        : `${title} | ${t("meta.name")}`;
 
 const ogLocale = lang === "tr" ? "tr_TR" : "en_US";
 const ogAlternate = lang === "tr" ? "en_US" : "tr_TR";
 // Bump the version when the card image changes: social networks cache link
 // previews by image URL and otherwise keep showing the old card.
-const imageURL = new URL(`${image}?v=8`, Astro.site);
+const imageURL = new URL(`${image}?v=10`, Astro.site);
 // Link previews show about 125 characters; search results about 155.
 const socialDescription = ogType === "profile" ? t("seo.socialDescription") : description;
 
@@ -58,7 +61,7 @@ const person = {
     // record lists those as they were, so worksFor is left out on purpose.
     jobTitle: t("meta.role"),
     url: homeURL,
-    image: new URL("/og-image.jpg", Astro.site).href,
+    image: new URL(portrait.src, Astro.site).href,
     email: `mailto:${site.email}`,
     address: { "@type": "PostalAddress", addressLocality: "Ankara", addressCountry: "TR" },
     sameAs: [site.github, site.linkedin],
@@ -79,12 +82,25 @@ const person = {
 const website = {
     "@context": "https://schema.org",
     "@type": "WebSite",
+    "@id": new URL("/#website", Astro.site).href,
     url: homeURL,
     name: t("meta.name"),
     alternateName: "emircyn",
-    inLanguage: [lang === "tr" ? "tr-TR" : "en-US"],
+    inLanguage: ["en-US", "tr-TR"],
     author: { "@id": person["@id"] },
 };
+const structured = [person, website, ...jsonLd];
+if (ogType === "profile") structured.push({
+    "@context": "https://schema.org",
+    "@type": "ProfilePage",
+    "@id": homeURL,
+    url: homeURL,
+    name: siteTitle,
+    description,
+    inLanguage: lang,
+    isPartOf: { "@id": website["@id"] },
+    mainEntity: { "@id": person["@id"] },
+});
 ---
 
 <!-- Global Metadata -->
@@ -96,7 +112,7 @@ const website = {
 <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
 <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 <link rel="manifest" href="/site.webmanifest" />
-<meta name="theme-color" content="#0b0a0a" />
+<meta name="theme-color" content={ogType === "profile" ? "#ffda28" : "#0b0a0a"} />
 <meta name="color-scheme" content="dark" />
 <meta name="generator" content={Astro.generator} />
 <meta name="author" content={t("meta.name")} />
@@ -126,7 +142,7 @@ const website = {
 <meta property="og:image:type" content="image/jpeg" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
-<meta property="og:image:alt" content={t("seo.imageAlt")} />
+<meta property="og:image:alt" content={imageAlt} />
 {
     ogType === "profile" && (
         <>
@@ -141,12 +157,10 @@ const website = {
 <meta name="twitter:title" content={siteTitle} />
 <meta name="twitter:description" content={socialDescription} />
 <meta name="twitter:image" content={imageURL} />
-<meta name="twitter:image:alt" content={t("seo.imageAlt")} />
+<meta name="twitter:image:alt" content={imageAlt} />
 
 <!-- Sitemap -->
 <link rel="sitemap" href="/sitemap-index.xml" />
 
 <!-- Structured data -->
-<script type="application/ld+json" set:html={JSON.stringify(person)} />
-<script type="application/ld+json" set:html={JSON.stringify(website)} />
-{jsonLd.map((d) => <script type="application/ld+json" set:html={JSON.stringify(d)} />)}
+{structured.map((d) => <script type="application/ld+json" set:html={JSON.stringify(d).replaceAll("<", "\\u003c")} />)}

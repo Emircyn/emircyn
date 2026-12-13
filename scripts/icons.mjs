@@ -26,7 +26,7 @@ const maskable = icon({ radius: 0, scale: 0.74 });
 writeFileSync(pub("favicon.svg"), rounded + "\n");
 console.log("wrote public/favicon.svg");
 
-const browser = await chromium.launch();
+const browser = await chromium.launch({ channel: process.env.CHROME_CHANNEL });
 const tab = await browser.newPage();
 const png = async (svg, size) => {
   await tab.setViewportSize({ width: size, height: size });
