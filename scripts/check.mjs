@@ -106,6 +106,15 @@ try {
     assert.equal(await page.locator("#record .sheet h3").count(), 2);
     assert.equal(await page.locator('a[download], a[href$=".pdf" i], .print-cv').count(), 0);
     await page.locator('[href="#contact"]').click();
+    for (const selector of ["[data-close-line]", ".address a", "#work-heading", "#about-heading"]) {
+      const selection = await page.locator(selector).first().evaluate(el => {
+        const style = getComputedStyle(el, "::selection");
+        return [style.color, style.backgroundColor];
+      });
+      assert.deepEqual(selection, selector === "#work-heading"
+        ? ["rgb(11, 10, 10)", "rgb(255, 218, 40)"]
+        : ["rgb(255, 218, 40)", "rgb(11, 10, 10)"]);
+    }
     assert.equal(await page.locator(".address a").getAttribute("href"),"mailto:iletisim@emircyn.com");
     await page.waitForSelector("[data-bar][data-cover]");
     assert(await page.evaluate(() => document.documentElement.scrollWidth === innerWidth));

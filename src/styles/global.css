@@ -82,8 +82,13 @@
   }
 
   ::selection {
-    background-color: var(--g-accent);
+    background-color: var(--color-gold);
     color: var(--color-room);
+  }
+
+  :is([data-hero], [data-close], [data-paper], .dhero, [data-bar]) ::selection {
+    background-color: var(--color-room);
+    color: var(--color-gold);
   }
 
   :focus-visible {
