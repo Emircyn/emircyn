@@ -1,9 +1,9 @@
 ---
-// Language gate, for local use only. In production public/_redirects answers /
-// with a 301 to /en/ before this page is reached. Under astro dev and astro
-// preview it renders a real document (so a crawler or a visitor without JS
-// still gets links), sends a meta refresh, and moves to /tr/ when the browser
-// asks for Turkish.
+// Language gate, for local use only. In production the Worker answers / itself
+// (worker/index.js): the English home, or /tr/ for a browser that asks for
+// Turkish, so this page is never reached. Under astro dev and astro preview it
+// renders a real document, sends a meta refresh, and moves to /tr/ when the
+// browser asks for Turkish.
 ---
 
 <!doctype html>

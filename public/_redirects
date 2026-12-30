@@ -1,3 +1,2 @@
-# The root is a language gate. A real 301 lets Google fold the root's links
-# into /en/ instead of reading a noindex page with a meta refresh.
-/ /en/ 301
+# The root address is answered by the Worker (worker/index.js): the English
+# home for most visitors, /tr/ for browsers that ask for Turkish.
