@@ -1,5 +1,5 @@
 ---
-import { Image } from "astro:assets";
+import { Picture } from "astro:assets";
 import { useTranslations, type Locale } from "@/i18n/utils";
 import { site } from "@/config";
 import portrait from "@/assets/images/headphones.png";
@@ -37,9 +37,10 @@ const [first, last] = name.split(" ");
                     <path class="spark" d="M813 61 Q785 122 866 122 Q815 125 813 183 Q809 127 759 122 Q810 118 813 61" fill="currentColor"/>
                     <path class="spark" d="M43 497 Q44 531 72 533 Q44 535 43 567 Q41 535 13 533 Q41 531 43 497" fill="currentColor"/>
                 </svg>
-                <Image src={portrait} alt="" widths={[560, 780, 860, 1000, 1120, portrait.width]}
+                <Picture src={portrait} alt="" widths={[560, 780, 860, 1000, 1120, portrait.width]}
                     sizes="(max-width: 767px) max(111vw, 66svh, 26rem), (max-aspect-ratio: 5/4) max(80vw, 78svh), (min-aspect-ratio: 2/1) max(107svh, 36rem), max(56vw, 106svh, 37rem)"
-                    loading="eager" fetchpriority="high" quality={93} class="figure" />
+                    loading="eager" fetchpriority="high" quality={60} formats={["avif"]} fallbackFormat="webp"
+                    pictureAttributes={{ style: "display:contents" }} class="figure" />
                 <svg class="marks" viewBox="0 0 1000 1000" fill="currentColor">
                     <path d="M133 181L80 127Q80 120 95 118L136 179ZM110 207L35 183L41 169L112 204ZM108 234L57 242L54 230L109 231Z"/>
                 </svg>
@@ -65,6 +66,7 @@ const [first, last] = name.split(" ");
                     </span>
                 ))}
             </h1>
+            <p class="lede" data-hero-meta>{t("hero.lede")}</p>
             <div class="social" data-social>
                 {(["github", "linkedin"] as const).map((key) =>
                     <a href={site[key]} target="_blank" rel="noreferrer">
@@ -185,7 +187,17 @@ const [first, last] = name.split(" ");
     .line { display: block; overflow: hidden; padding: .055em .1em .055em 0; margin-block: -.085em; }
     .line span { display: block; animation: rise .96s cubic-bezier(.2,.8,.2,1) both; }
     .line + .line span { animation-delay: .1s; }
-    .social { margin-top: 2.65vw; gap: 2rem; font-size: clamp(1rem,1.25vw,1.5rem); }
+    .lede {
+        margin-top: 1.7vw;
+        max-width: 21em;
+        font-size: clamp(1.1rem, 1.55vw, 1.9rem);
+        font-variation-settings: "wght" 560;
+        letter-spacing: -.03em;
+        line-height: 1.18;
+        text-wrap: balance;
+        animation: enter .9s .35s var(--ease-out) both;
+    }
+    .social { margin-top: 2.1vw; gap: 2rem; font-size: clamp(1rem,1.25vw,1.5rem); }
     .social:focus-within { opacity: 1 !important; }
     .social a { gap: .45em; padding-block: .35em; }
     .social svg { transition: transform .35s var(--ease-out); width:.92em; }
@@ -263,7 +275,8 @@ const [first, last] = name.split(" ");
         .copy { margin-top: max(12svh, 5rem); }
         h1 { font-size: min(24.5vw, 12.5svh); }
         .role { font-size: 1rem; margin-bottom: 1rem; }
-        .social { font-size: .9rem; gap: 1.4rem; margin-top: 1.1rem; }
+        .lede { font-size: .98rem; margin-top: .8rem; max-width: 17em; }
+        .social { font-size: .9rem; gap: 1.4rem; margin-top: .7rem; }
         .sound { width: 5.5rem; bottom: 1.5rem; }
         .cue { bottom: 1.5rem; font-size: 0; }
         .cue span { background: var(--color-gold); }

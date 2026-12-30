@@ -36,7 +36,7 @@ I build the interfaces, write the APIs and work out how to get the data behind t
 The headphones in the portrait inspired the record collection. On the [homepage](https://emircyn.com/en/#work), scroll or pick a title to change records. Flip the sleeve to see the product. Open a project to switch between desktop and phone previews or follow a request through the stack on the cassette.
 
 - **Motion.** CSS keeps the poster and record collection in place. GSAP ScrollTrigger ties the animation to scrolling, and Lenis smooths the mouse wheel. Touch scrolling stays native. The site respects reduced motion preferences.
-- **Sound.** The 80-second electronic loop starts on request. The portrait’s light bars follow amplitude samples taken every 40 ms. The animation reads the audio clock, so seeking keeps the visuals in sync. Astro preserves the audio element between pages.
+- **Sound.** The 80-second cinematic loop starts on request. The portrait’s light bars follow amplitude samples taken every 40 ms. The animation reads the audio clock, so seeking keeps the visuals in sync. Astro preserves the audio element between pages.
 - **Content.** Each [project file](src/content/projects/) holds both languages and the steps in the walkthrough. [Shared interface copy](src/i18n/translations/) lives separately.
 - **Publishing.** Astro builds 16 pages in [English](https://emircyn.com/en/) and [Turkish](https://emircyn.com/tr/). Each has a canonical URL, language alternates, structured data and a sharing card. Cloudflare Workers Builds deploys `master` to [emircyn.com](https://emircyn.com/). The [sitemap](https://emircyn.com/sitemap-index.xml) lists both languages.
 

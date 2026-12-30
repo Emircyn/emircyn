@@ -6,6 +6,7 @@
   },
   "hero": {
     "beat": "I build web products with thoughtful interfaces, solid backends and AI integrations.",
+    "lede": "Company websites, web apps and AI integrations.",
     "scroll": "Scroll to explore",
     "sound": "Sound",
     "on": "SOUND ON",
@@ -14,8 +15,8 @@
   "about": {
     "label": "About me",
     "body": [
-      "I’m Emircan, a frontend developer at InspireIT based in Ankara.",
-      "I started with interfaces in 2019. Today I work on everything from the database to how an app feels on a phone. I built Parley around AI conversations and Formadaş around football data."
+      "I’m Emircan. I live in Ankara and build web products and AI integrations.",
+      "I started with interfaces in 2019. Today I work at InspireIT."
     ]
   },
   "record": {
@@ -35,7 +36,7 @@
       },
       {
         "org": "Bilgeweb",
-        "detail": "Junior Web Developer · Ankara",
+        "detail": "Junior Web Developer (internship) · Ankara",
         "period": "Sep 2019 to Jun 2020"
       }
     ],
@@ -43,7 +44,7 @@
       {
         "org": "Istanbul University",
         "detail": "Management Information Systems · Bachelor's degree",
-        "period": "Sep 2022 to Jun 2026"
+        "period": "Sep 2022 to present"
       },
       {
         "org": "Sincan Borsa İstanbul Mesleki ve Teknik Anadolu Lisesi",
@@ -54,15 +55,15 @@
   },
   "contact": {
     "label": "Contact",
-    "heading": "Let's talk.",
-    "body": "Email me about your next web project.",
+    "heading": "Let's work together.",
+    "body": "Email me about a role or a project.",
     "action": "Email me",
     "github": "GitHub",
     "linkedin": "LinkedIn",
     "sourceCode": "Site source code",
     "headingLines": [
-      "Let's",
-      "talk."
+      "Let's work",
+      "together."
     ]
   },
   "footer": {
@@ -129,6 +130,7 @@
     "label": "Page sections",
     "hero": "Emircan",
     "work": "Projects",
+    "services": "Services",
     "measure": "Performance",
     "record": "Experience",
     "contact": "Contact"

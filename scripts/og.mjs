@@ -83,7 +83,8 @@ const home = (lang) => {
   </style>
   <img src="${at("src/assets/images/headphones.png")}" style="position:absolute;left:555px;top:98px;width:700px">
   <div class="top"><span class="lit">${mark}${c.meta.role}</span><span>${c.meta.location}</span></div>
-  <div class="name" lang="tr" style="top:181px;font-size:156px">${first}<br>${rest.join(" ")}</div>
+  <div class="name" lang="tr" style="top:170px;font-size:156px">${first}<br>${rest.join(" ")}</div>
+  <p style="position:absolute;left:64px;top:452px;width:480px;font:600 24px/1.2 Archivo;letter-spacing:-.02em">${c.hero.lede}</p>
   <div class="cta">emircyn.com</div>`, lang);
 };
 

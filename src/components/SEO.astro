@@ -13,11 +13,14 @@ interface Props {
 }
 
 import { useTranslations } from "@/i18n/utils";
+import { getImage } from "astro:assets";
 import portrait from "@/assets/images/headphones.png";
 import { site } from "@/config";
 import { homePath, type Alternates } from "@/lib/projects";
 
 const lang = (Astro.currentLocale || "en") as "en" | "tr";
+// The structured-data portrait: a web-sized copy, not the 3 MB source file.
+const personImage = await getImage({ src: portrait, width: 800, format: "webp" });
 const t = useTranslations(lang);
 
 const {
@@ -45,7 +48,7 @@ const ogLocale = lang === "tr" ? "tr_TR" : "en_US";
 const ogAlternate = lang === "tr" ? "en_US" : "tr_TR";
 // Bump the version when the card image changes: social networks cache link
 // previews by image URL and otherwise keep showing the old card.
-const imageURL = new URL(`${image}?v=10`, Astro.site);
+const imageURL = new URL(`${image}?v=11`, Astro.site);
 // Link previews show about 125 characters; search results about 155.
 const socialDescription = ogType === "profile" ? t("seo.socialDescription") : description;
 
@@ -61,7 +64,7 @@ const person = {
     // record lists those as they were, so worksFor is left out on purpose.
     jobTitle: t("meta.role"),
     url: homeURL,
-    image: new URL(portrait.src, Astro.site).href,
+    image: new URL(personImage.src, Astro.site).href,
     email: `mailto:${site.email}`,
     address: { "@type": "PostalAddress", addressLocality: "Ankara", addressCountry: "TR" },
     sameAs: [site.github, site.linkedin],

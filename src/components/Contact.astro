@@ -12,7 +12,7 @@ const copy = lang === "tr" ? "E-posta adresini kopyala" : "Copy email address";
     <div class="shell stage" data-close-pin>
         <div class="message">
             <h2 id="contact-heading" class="display">
-                {headingLines.map(line => <span data-close-line>{line}</span>)}
+                {headingLines.map(line => <><span data-close-line>{line}</span>{" "}</>)}
             </h2>
             <div class="address" data-close-body>
                 <a href={"mailto:"+site.email}>{site.email} <span aria-hidden="true">↗</span></a>
@@ -124,7 +124,6 @@ const copy = lang === "tr" ? "E-posta adresini kopyala" : "Copy email address";
     }
     .message { z-index:1; }
     h2 { font-size:clamp(4rem,9.65vw,10.3rem); line-height:.92; letter-spacing:-.058em; }
-    :global(html[lang=en]) h2 { font-size:min(13vw,14rem); }
     h2 span { display:block; }
     .address { display:flex; align-items:center; gap:1.25rem; margin-top:3rem; }
     .address a {
@@ -153,10 +152,9 @@ const copy = lang === "tr" ? "E-posta adresini kopyala" : "Copy email address";
     }
     footer a:hover { text-decoration:underline; }
     @media (max-width:850px), (max-aspect-ratio:9/10) {
-        .stage { grid-template-columns:1fr; grid-template-rows:auto 1fr auto; gap:2rem; }
+        .stage { grid-template-columns:1fr; grid-template-rows:auto 1fr auto; gap:2rem; padding-top:7.6rem; }
         .call { width:min(91%,43svh); margin:auto; }
         h2 { font-size:16.6vw; }
-        :global(html[lang=en]) h2 { font-size:19vw; }
         .address { margin-top:1.35rem; gap:.9rem; }
         .address a { font-size:min(6.4vw, 2.25rem); }
         footer { flex-wrap:wrap; gap:1.3rem; font-size:.87rem; padding-block:1.5rem; }

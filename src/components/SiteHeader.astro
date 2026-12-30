@@ -9,7 +9,7 @@ const lang = (Astro.currentLocale || "en") as Locale;
 const t = useTranslations(lang);
 const { alternates = { en: homePath("en"), tr: homePath("tr") } } = Astro.props;
 // RMS levels per 500 ms of the 80-second loop.
-const peaks = [34,27,24,24,34,27,26,26,34,27,24,25,25,25,35,12,33,27,24,24,34,27,26,26,36,27,23,24,24,24,35,15,24,24,33,15,33,27,26,26,35,27,24,24,25,23,33,12,26,23,25,11,38,24,23,16,25,23,26,10,36,22,25,15,24,24,26,10,36,24,24,14,26,23,25,11,36,22,25,12,35,29,23,24,38,29,23,26,35,27,24,24,27,23,34,16,25,25,24,22,27,24,23,25,24,26,24,22,26,34,24,12,26,26,24,23,26,24,22,26,25,26,24,23,27,33,24,16,25,26,7,9,25,26,7,9,23,24,7,9,23,23,7,6,32,27,24,24,34,27,26,26,34,27,24,24,34,27,26,26];
+const peaks = [29,27,22,27,26,27,24,18,29,27,27,27,29,27,22,22,30,26,24,26,29,26,27,23,30,28,29,29,28,30,29,32,36,32,30,33,34,33,32,27,31,27,31,31,33,32,29,29,35,32,31,34,35,32,32,28,32,31,32,34,35,33,32,34,35,28,22,23,29,23,20,11,32,30,32,34,34,34,30,29,34,31,33,34,34,34,33,28,36,29,32,33,36,33,29,34,40,37,35,34,38,35,37,33,39,36,38,38,38,36,35,34,39,38,37,37,38,37,38,33,39,37,36,36,37,35,37,34,40,37,36,36,38,35,37,38,40,38,39,38,39,36,37,33,33,31,30,32,32,32,28,24,22,13,8,8,20,16,9,16];
 const here = Astro.url.pathname;
 const onHome = here === homePath(lang);
 const inProjects = here.startsWith(projectsPath(lang));
@@ -23,15 +23,8 @@ const inProjects = here.startsWith(projectsPath(lang));
         </svg>
         <span>emircyn</span>
     </a>
-    <div class="place">
-        <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
-            <circle cx="12" cy="12" r="10.6"/><ellipse cx="12" cy="12" rx="5" ry="10.6"/>
-            <path d="M1.5 12h21M3.3 6.2q8.7 3 17.4 0M3.3 17.8q8.7-3 17.4 0"/>
-        </svg>
-        Ankara, TR <time data-clock></time>
-    </div>
     <nav aria-label={t("thread.label")}>
-        <a class="link" href={onHome ? "#work" : projectsPath(lang)} aria-current={here === projectsPath(lang) ? "page" : undefined}>{t("header.projects")}</a>
+        <a class="link" href={projectsPath(lang)} aria-current={here === projectsPath(lang) ? "page" : undefined}>{t("header.projects")}</a>
         <a class="link" href={onHome ? "#record" : homePath(lang) + "#record"}>{t("about.label")}</a>
         <div class="langs">
             {Object.entries(languages).map(([code,label]) =>
@@ -46,7 +39,7 @@ const inProjects = here.startsWith(projectsPath(lang));
         </a>
     </nav>
 </header>
-<audio id="music" transition:persist preload="none" loop src="/media/side-a.mp3?v=4"></audio>
+<audio id="music" transition:persist preload="none" loop src="/media/side-a.mp3?v=6"></audio>
 <div class="player" hidden>
     <button aria-label={t("hero.sound")} aria-pressed="false" class="play" data-music>
         <svg width="18" height="18" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
@@ -65,12 +58,13 @@ const inProjects = here.startsWith(projectsPath(lang));
 </div>
 
 <script>
-    const clock = new Intl.DateTimeFormat("tr-TR", { timeZone: "Europe/Istanbul", timeStyle: "medium" });
     document.addEventListener("astro:page-load", () => {
         const audio = document.querySelector<HTMLAudioElement>("#music")!;
+        // Half volume: the track should sit under the page, not on top of it.
+        audio.volume = .5;
         const controls = document.querySelectorAll<HTMLButtonElement>("[data-music]");
         const player = document.querySelector<HTMLElement>(".player")!;
-        player.inert = !!document.querySelector("#hero");
+        player.inert = true;
         player.hidden = false;
         const seek = player.querySelector("input")!;
         const elapsed = player.querySelector(".elapsed")!;
@@ -88,7 +82,7 @@ const inProjects = here.startsWith(projectsPath(lang));
         audio.ontimeupdate = progress;
 
         const sync = () => controls.forEach(b => b.setAttribute("aria-pressed", String(!audio.paused && !audio.error)));
-        audio.onplay = audio.onpause = audio.onerror = sync;
+        audio.onpause = audio.onerror = sync;
         sync();
         controls.forEach(button => {
             button.hidden = false;
@@ -99,17 +93,16 @@ const inProjects = here.startsWith(projectsPath(lang));
                 catch { sync(); }
             };
         });
-        const time = document.querySelector("[data-clock]")!;
-        const tick = () => time.textContent = clock.format(new Date());
-        tick();
-        const timer = setInterval(tick, 1000);
         const bar = document.querySelector<HTMLElement>("[data-bar]")!;
         const cover = document.querySelector("#hero");
         const papers = Array.from(document.querySelectorAll("[data-paper]"));
         const end = document.querySelector("#contact");
         const detail = document.querySelector(".dhero");
+        // The deck takes its strip only while music plays. Pausing keeps it, so it can
+        // be resumed, until the visitor moves to another page.
+        let started = !audio.paused;
         const update = () => {
-            const dock = !cover || cover.getBoundingClientRect().bottom < innerHeight * .5;
+            const dock = started && (!cover || cover.getBoundingClientRect().bottom < innerHeight * .5);
             player.inert = !dock;
             bar.toggleAttribute("data-dock", dock);
             const middle = bar.offsetHeight / 2 + (dock ? player.offsetHeight : 0);
@@ -120,11 +113,11 @@ const inProjects = here.startsWith(projectsPath(lang));
                 return rect.top <= middle && rect.bottom > middle;
             }));
         };
+        audio.onplay = () => { started = true; sync(); update(); };
         update();
         window.addEventListener("scroll", update, { passive: true });
         document.addEventListener("astro:before-swap", () => {
             audio.ontimeupdate = null;
-            clearInterval(timer);
             window.removeEventListener("scroll", update);
         }, { once: true });
     });
@@ -186,13 +179,11 @@ const inProjects = here.startsWith(projectsPath(lang));
     }
     .bar[data-art] { --base:var(--spot); }
     .bar[data-cover] { --base: var(--color-gold); }
-    nav, .mark, .place, .contact, .langs { display:flex; align-items:center; }
+    nav, .mark, .contact, .langs { display:flex; align-items:center; }
     nav { gap: clamp(1.6rem, 3vw, 3em); }
     .mark { gap: .35em; font-size: 1.55em; font-variation-settings:"wght" 800; letter-spacing:-.07em; }
     .mark svg { width: 1.95em; transition: transform .4s var(--ease-out); }
     .mark:hover svg { transform: skew(-10deg); }
-    .place { gap: .55em; font-size: .94em; }
-    time { font: 500 .89em var(--font-mono); letter-spacing:-.02em; min-width: 8ch; }
     .langs { font: 500 .9em var(--font-mono); }
     .langs a { padding: .65em .35em; }
     .langs::before { content: "/"; order: 1; opacity:.5; }
@@ -209,7 +200,6 @@ const inProjects = here.startsWith(projectsPath(lang));
     .contact:active { transform:scale(.96); }
     @media (scripting: none) { .bar { position:absolute; } }
     @media (max-width: 900px) {
-        .place { display:none; }
         nav { gap: 3vw; }
     }
     @media (max-width: 650px) {

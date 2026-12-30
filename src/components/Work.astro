@@ -84,8 +84,9 @@ const readings = t("scrub.readings") as {site:string; device:string; value:numbe
     header { justify-content: space-between; }
     h2 { font-size: clamp(2rem, min(5.8vw, 9svh), 6rem); color: var(--color-gold); letter-spacing: -.055em; }
     .work__all, .notes a { gap: .8em; width: fit-content; font-variation-settings:"wght" 610; letter-spacing: -.025em; }
-    .work__all { border-bottom: 1px solid; padding-bottom: .28em; }
-    .work__all:hover, .track:hover { color: var(--color-gold); }
+    .work__all { color: var(--color-gold); border: 1.5px solid; border-radius: 5rem; padding: .62em 1.15em; transition: background-color .25s, color .25s; }
+    .work__all:hover { background: var(--color-gold); color: var(--color-room); }
+    .track:hover { color: var(--color-gold); }
     a span { font-size: 1.25em; transition: translate .3s; }
     a:hover span { translate: 2px -2px; }
     .deck { display:grid; grid-template-columns: 54% 42%; align-items:center; justify-content:space-between; }
@@ -188,7 +189,7 @@ const readings = t("scrub.readings") as {site:string; device:string; value:numbe
         .press { padding-block:7.6rem 1.2rem; gap:1.9svh; }
         .deck { grid-template-columns:1fr; gap:1rem; align-content:space-evenly; }
         h2 { font-size: min(8.6vw,3.5rem); }
-        .work__all { font-size:.82rem; gap:.35em; }
+        .work__all { font-size:.82rem; gap:.35em; padding:.5em .9em; }
         .albums { width:min(95%,44svh); }
         .track button { padding-block:.8svh; gap:.8rem; }
         .track .display { font-size:clamp(2rem,4.75svh,3.1rem); }

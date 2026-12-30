@@ -1,0 +1,64 @@
+---
+import { useTranslations, type Locale } from "@/i18n/utils";
+
+const lang = (Astro.currentLocale || "en") as Locale;
+const t = useTranslations(lang);
+type Service = { slug: string; index: string; name: string; line: string; stack: string };
+const items = t("services.items") as Service[];
+---
+<!-- The track listing on the back of the sleeve: what the projects above are
+     made of, in four lines. Set like the playlist in Work so it reads as the
+     same record, and short enough to take in without stopping. -->
+<section id="services" class="services grain" data-thread-stop={t("thread.services")} aria-labelledby="services-heading">
+    <div class="shell">
+        <h2 class="display" id="services-heading">{t("services.label")}</h2>
+        <ol>
+            {items.map(s => (
+                <li data-reveal>
+                    <span class="index" aria-hidden="true">{s.index}</span>
+                    <h3 class="display">{s.name}</h3>
+                    <p class="line pretty">{s.line}</p>
+                    <p class="stack">{s.stack}</p>
+                </li>
+            ))}
+        </ol>
+    </div>
+</section>
+
+<style>
+    .services {
+        position: relative; isolation: isolate;
+        background: var(--color-room);
+        padding-block: clamp(4rem, 9svh, 6.5rem) clamp(4.5rem, 11svh, 7.5rem);
+        scroll-margin-top: 3.5rem;
+    }
+    h2 { font-size: clamp(2rem, min(5.8vw, 9svh), 6rem); color: var(--color-gold); letter-spacing: -.055em; }
+    ol { margin-top: clamp(1.6rem, 4svh, 3rem); border-top: 1px solid #ffffff40; }
+    li {
+        display: grid;
+        grid-template-columns: 3.4rem minmax(0, .8fr) minmax(0, 1.02fr) minmax(0, 1.14fr);
+        column-gap: clamp(1rem, 2.4vw, 3rem);
+        align-items: baseline;
+        padding-block: clamp(.9rem, 2svh, 1.4rem);
+        border-bottom: 1px solid #ffffff40;
+    }
+    .index { font: 500 .88rem var(--font-mono); color: var(--color-gold); }
+    h3 { font-size: clamp(2rem, min(3.7vw, 6.6svh), 4.2rem); letter-spacing: -.06em; }
+    .line { font-size: clamp(1.05rem, 1.45vw, 1.6rem); line-height: 1.3; letter-spacing: -.015em; max-width: 30ch; }
+    .stack { font: 400 clamp(.78rem, .9vw, .9rem)/1.65 var(--font-mono); color: var(--color-bone-soft); }
+    @media screen {
+        [data-reveal-armed]:not([data-reveal-on]) > * { opacity: 0; translate: 0 1.4rem; }
+        [data-reveal] > * { transition: opacity .55s, translate .72s var(--ease-out); }
+        [data-reveal] > :nth-child(3) { transition-delay: .06s; }
+        [data-reveal] > :nth-child(4) { transition-delay: .12s; }
+    }
+    @media (max-width: 850px), (max-aspect-ratio: 9/10) {
+        .services { padding-block: 3.75rem 4.25rem; }
+        h2 { font-size: min(8.6vw, 3.5rem); }
+        li { grid-template-columns: 2.1rem minmax(0, 1fr); column-gap: .8rem; row-gap: .5rem; padding-block: 1rem 1.1rem; }
+        h3 { font-size: clamp(2rem, 4.75svh, 3.1rem); }
+        .line, .stack { grid-column: 2; }
+        .line { max-width: 34ch; }
+        .stack { font-size: .72rem; }
+    }
+</style>

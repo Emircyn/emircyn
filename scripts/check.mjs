@@ -29,7 +29,7 @@ try {
     assert(await page.locator("[data-bar]").evaluate(el =>
       getComputedStyle(el).backgroundColor === getComputedStyle(document.querySelector("#hero")).backgroundColor
     ), "Cover navigation must mask the moving portrait");
-    await nav.locator(".link").first().click();
+    await page.evaluate(() => document.querySelector(".cue").click());
     await page.waitForFunction(() => Math.abs(document.querySelector("#work").getBoundingClientRect().top) < 2);
     await page.waitForSelector(".player:not([inert])");
     const onWork = await nav.boundingBox();

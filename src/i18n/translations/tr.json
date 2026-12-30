@@ -6,6 +6,7 @@
   },
   "hero": {
     "beat": "Özenli arayüzler, sağlam altyapılar ve yapay zekâ entegrasyonlarıyla web ürünleri geliştiriyorum.",
+    "lede": "Kurumsal siteler, web uygulamaları ve yapay zekâ entegrasyonları.",
     "scroll": "Keşfetmek için kaydır",
     "sound": "Müzik",
     "on": "SES AÇIK",
@@ -14,8 +15,8 @@
   "about": {
     "label": "Hakkımda",
     "body": [
-      "Ben Emircan. Ankara’da yaşıyorum, InspireIT’te frontend geliştirici olarak çalışıyorum.",
-      "2019’da arayüzlerle başladım. Bugün bir ürünün veritabanından telefonda nasıl hissettirdiğine kadar her aşamasında çalışıyorum. Parley’de yapay zekâ sohbetini, Formadaş’ta futbol verilerini bir arayüze dönüştürdüm."
+      "Ben Emircan. Ankara’da yaşıyorum, web ürünleri ve yapay zekâ entegrasyonları geliştiriyorum.",
+      "2019’da arayüzlerle başladım. Bugün InspireIT’te çalışıyorum."
     ]
   },
   "record": {
@@ -35,7 +36,7 @@
       },
       {
         "org": "Bilgeweb",
-        "detail": "Junior web geliştirici · Ankara",
+        "detail": "Junior web geliştirici (staj) · Ankara",
         "period": "Eyl 2019 - Haz 2020"
       }
     ],
@@ -43,7 +44,7 @@
       {
         "org": "İstanbul Üniversitesi",
         "detail": "Yönetim Bilişim Sistemleri · Lisans",
-        "period": "Eyl 2022 - Haz 2026"
+        "period": "Eyl 2022 - devam ediyor"
       },
       {
         "org": "Sincan Borsa İstanbul Mesleki ve Teknik Anadolu Lisesi",
@@ -54,15 +55,15 @@
   },
   "contact": {
     "label": "İletişim",
-    "heading": "Projenizi konuşalım.",
-    "body": "Yeni web projenizi bana e-posta ile anlatın.",
+    "heading": "Birlikte çalışalım.",
+    "body": "İş teklifinizi ya da projenizi bana e-posta ile anlatın.",
     "action": "E-posta gönder",
     "github": "GitHub",
     "linkedin": "LinkedIn",
     "sourceCode": "Sitenin kaynak kodu",
     "headingLines": [
-      "Projenizi",
-      "konuşalım."
+      "Birlikte",
+      "çalışalım."
     ]
   },
   "footer": {
@@ -129,6 +130,7 @@
     "label": "Sayfa bölümleri",
     "hero": "Emircan",
     "work": "Projeler",
+    "services": "Hizmetler",
     "measure": "Performans",
     "record": "Deneyim",
     "contact": "İletişim"
