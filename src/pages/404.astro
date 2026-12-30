@@ -1,0 +1,46 @@
+---
+// Served by Workers static assets for any unknown address (wrangler.toml:
+// not_found_handling). One page for both languages, since the address that
+// failed does not say which one the visitor reads.
+import "@/styles/global.css";
+import "@fontsource-variable/archivo/wdth.css";
+import { eePath } from "../../scripts/mark.mjs";
+---
+
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width,initial-scale=1" />
+        <title>Page not found | Emircan Erdemci</title>
+        <meta name="robots" content="noindex" />
+        <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    </head>
+    <body>
+        <main>
+            <a class="mark" href="/en/" aria-label="Emircan Erdemci">
+                <svg width="60" height="40" viewBox="0 0 48 32" fill="currentColor" aria-hidden="true"><path d={eePath}/></svg>
+            </a>
+            <p class="code">Side B · 404</p>
+            <h1 class="display">This track isn’t on the record.</h1>
+            <p lang="tr" class="tr">Bu parça plakta yok.</p>
+            <nav aria-label="Home">
+                <a href="/en/">Go to the homepage <span aria-hidden="true">↗</span></a>
+                <a href="/tr/" lang="tr" hreflang="tr">Ana sayfaya dön <span aria-hidden="true">↗</span></a>
+            </nav>
+        </main>
+    </body>
+</html>
+
+<style>
+    body { margin:0; background:var(--color-gold); color:var(--color-room); }
+    main { min-height:100svh; display:flex; flex-direction:column; justify-content:center; gap:1.4rem; padding:var(--edge, 1.25rem); max-width:70rem; }
+    .mark { width:fit-content; }
+    .code { font:500 .9rem var(--font-mono); }
+    h1 { font-size:clamp(2.6rem,8.5vw,8rem); line-height:.9; letter-spacing:-.055em; text-wrap:balance; }
+    .tr { font-size:clamp(1.2rem,2.4vw,2.2rem); font-variation-settings:"wght" 600; letter-spacing:-.03em; }
+    nav { display:flex; flex-wrap:wrap; gap:.9rem; margin-top:1rem; }
+    nav a { background:var(--color-room); color:var(--color-gold); padding:.8em 1.4em; border-radius:5rem; font-variation-settings:"wght" 620; }
+    nav a + a { background:none; color:inherit; outline:1.5px solid; outline-offset:-1.5px; }
+    nav a:hover { text-decoration:underline; }
+</style>

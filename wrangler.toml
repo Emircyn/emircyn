@@ -9,6 +9,8 @@ preview_urls = false
 [assets]
 directory = "./dist"
 binding = "ASSETS"
+# Unknown addresses answer with dist/404.html and a 404 status.
+not_found_handling = "404-page"
 # The host check in worker/index.js has to see every request, not only the
 # ones that miss a static file.
 run_worker_first = true
