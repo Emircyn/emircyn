@@ -3,8 +3,8 @@
   "order": 2,
   "year": 2026,
   "featured": true,
-  "url": "https://parley.emircan-erdemci.workers.dev",
-  "host": "parley.emircan-erdemci.workers.dev",
+  "url": "https://parley.emircyn.com",
+  "host": "parley.emircyn.com",
   "source": "https://github.com/Emircyn/parley",
   "services": ["interface", "backend", "ai"],
   "tiers": [

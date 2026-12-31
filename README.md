@@ -22,7 +22,7 @@ I build the interfaces, write the APIs and work out how to get the data behind t
 | Project | What I built | Links |
 | --- | --- | --- |
 | [Porch](https://emircyn.com/en/projects/porch/) | A link page editor with a live phone preview, click analytics and Stripe subscriptions in test mode. | [Demo](https://porch.emircan-erdemci.workers.dev/) · [Code](https://github.com/Emircyn/porch) |
-| [Parley](https://emircyn.com/en/projects/parley/) | A Nuxt chat app that streams replies from Workers AI and displays forecasts and calculations as interactive cards. | [Demo](https://parley.emircan-erdemci.workers.dev/) · [Code](https://github.com/Emircyn/parley) |
+| [Parley](https://emircyn.com/en/projects/parley/) | A Nuxt chat app that streams replies from Workers AI and displays forecasts and calculations as interactive cards. | [Demo](https://parley.emircyn.com/) · [Code](https://github.com/Emircyn/parley) |
 | [Formadaş](https://emircyn.com/en/projects/formadas/) | A football search tool that uses a local SQLite index of Wikidata records to find players two clubs have in common. | [Play](https://formadas.com/) |
 | [Offhanger](https://emircyn.com/en/projects/offhanger/) | A Python pipeline and Next.js storefront that compare stock, price history and checkout prices across several clothing stores. | [Visit](https://offhanger.com/) |
 | [InspireIT](https://emircyn.com/en/projects/inspireit/) | A custom WordPress theme and plugins for a company site that editors maintain in Turkish and English. | [Visit](https://inspireit.com.tr/) |
