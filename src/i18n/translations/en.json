@@ -78,7 +78,7 @@
     "catalogue": "Web and AI Projects",
     "catalogueAlt": "Screenshots of Porch, Parley and Formadaş by Emircan Erdemci",
     "projects": {
-      "porch": "Build a link page with live previews and track clicks in Porch. See how I built the editor and published pages using Next.js and Supabase.",
+      "porch": "Build a link page with live previews and track clicks in Porch. See how I built the editor and published pages using Next.js and Cloudflare D1.",
       "parley": "Parley is an AI chat app with weather forecasts and calculations. See how I built streaming replies and interactive tools with Nuxt and Cloudflare Workers AI.",
       "formadas": "Find footballers who played for two clubs and share their careers. Explore how Formadaş turns Wikidata records into searchable player histories with SQLite.",
       "offhanger": "Compare clothing offers by size, stock and price history. See how I matched products across stores and calculated checkout prices for Offhanger.",

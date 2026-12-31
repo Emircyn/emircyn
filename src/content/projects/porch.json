@@ -3,14 +3,14 @@
   "order": 1,
   "year": 2026,
   "featured": true,
-  "url": "https://porch.emircan-erdemci.workers.dev",
-  "host": "porch.emircan-erdemci.workers.dev",
+  "url": "https://porch.emircyn.com",
+  "host": "porch.emircyn.com",
   "source": "https://github.com/Emircyn/porch",
   "services": ["interface", "backend", "data"],
   "tiers": [
     { "key": "interface", "tech": ["Next.js 16", "Tailwind CSS 4", "shadcn/ui", "dnd-kit", "Recharts"] },
     { "key": "server", "tech": ["Cloudflare Workers", "OpenNext", "Workers KV"] },
-    { "key": "data", "tech": ["Postgres", "Row-level security", "Supabase Auth", "Supabase Storage"] },
+    { "key": "data", "tech": ["Cloudflare D1", "SQLite", "Own sessions and sign-in", "scrypt"] },
     { "key": "services", "tech": ["Stripe Checkout", "Customer Portal", "Webhooks"] }
   ],
   "trace": ["interface", "services", "server", "data", "interface"],
@@ -20,13 +20,13 @@
     "line": "Build one page for all your links and see every edit in a live phone preview.",
     "summary": "In Porch you can reorder links, pick a theme and see the result on a phone as you edit. Once you share the page, you can see which links get clicks.",
     "problem": "Public pages had to stay fast on the free Cloudflare Workers plan. Subscription limits also had to hold for requests sent directly to the API.",
-    "contribution": "I designed the editor and public pages, enforced plan limits in the database and integrated Stripe in test mode. The CI pipeline runs 62 tests.",
+    "contribution": "I designed the editor and public pages, enforced plan limits in the data layer and integrated Stripe in test mode. The CI pipeline runs 98 tests.",
     "alt": "Porch homepage in dark mode, with a headline and three phone previews of personal link pages.",
     "altMobile": "A Porch link page in light mode on mobile, showing a potter’s profile, a featured link and four additional links.",
     "tiers": {
       "interface": { "runs": "Browser", "does": "Live previews, accessible link ordering and click analytics. Public pages use minimal JavaScript." },
       "server": { "runs": "Cloudflare Workers", "does": "Runs Next.js, verifies webhooks and caches public pages for a day, refreshing after edits." },
-      "data": { "runs": "Supabase", "does": "Triggers, column permissions and row-level security enforce plans. A dedicated function exposes public data." },
+      "data": { "runs": "Cloudflare D1", "does": "One data module holds every rule: own rows only, plan limits and a read-only demo. Sign-in and sessions are my own code." },
       "services": { "runs": "Stripe", "does": "Checkout, subscription management and signed webhooks, all in test mode." }
     },
     "traceTitle": "What changes when you switch to Pro?",
@@ -34,13 +34,14 @@
       "The user opens Stripe Checkout in test mode.",
       "Stripe completes the test payment and sends a webhook.",
       "The Worker verifies the signature and fetches the current subscription.",
-      "The handler updates the plan; database rules prevent user-side changes.",
+      "The handler updates the plan; no user-facing code path can write it.",
       "All themes and unlimited links become available."
     ],
     "decisions": [
-      { "title": "Database-enforced plans", "body": "Postgres enforces link limits and Pro themes. Users cannot change their plans. PGlite tests verify the rules." },
+      { "title": "Rules inside the query", "body": "Link limits, Pro themes and ownership sit in the WHERE clause of each write, so a check and its write cannot be split. Tests run them on real SQLite." },
+      { "title": "A backend that cannot pause", "body": "The hosted database paused and took the demo down. I replaced it with D1, my own sessions and password hashing, all inside the same Worker." },
       { "title": "Verified webhooks", "body": "Each verified event fetches the current Stripe subscription, reducing outdated updates from duplicate or reordered events." },
-      { "title": "Worker CPU usage", "body": "Static assets and caching reduced CPU usage. Recorded warm requests: 5 to 14 ms. Compressed bundle: 2.65 to 1.64 MiB." },
+      { "title": "Worker CPU usage", "body": "Static assets and caching reduced CPU usage. Recorded warm requests: 5 to 14 ms. Compressed bundle: 2.65 to 1.67 MiB." },
       { "title": "Lightweight pages", "body": "Separate layouts, CSS dark mode and sendBeacon keep pages light. Recorded mobile Lighthouse performance: 98." },
       { "title": "Theme contrast", "body": "An import script adjusts OKLCH lightness to meet WCAG AA contrast thresholds." }
     ]
@@ -51,13 +52,13 @@
     "line": "Tek linkle paylaşacağın sayfayı düzenlerken telefonunda nasıl görüneceğini izle.",
     "summary": "Porch’ta bağlantılarını sıralayıp bir tema seçiyorsun. Telefon önizlemesi her değişiklikte yenileniyor. Sayfanı paylaştıktan sonra hangi bağlantılara tıklandığını görebiliyorsun.",
     "problem": "Herkese açık sayfalar Cloudflare Workers’ın ücretsiz planında hızlı açılmalıydı. Abonelik kuralları, doğrudan API’ye gelen isteklerde de geçerli olmalıydı.",
-    "contribution": "Editörü ve ziyaretçilerin gördüğü sayfaları tasarladım. Plan sınırlarını veritabanında uyguladım ve Stripe’ı test modunda bağladım. Her değişiklikte 62 test çalışıyor.",
+    "contribution": "Editörü ve ziyaretçilerin gördüğü sayfaları tasarladım. Plan sınırlarını veri katmanında uyguladım ve Stripe’ı test modunda bağladım. Her değişiklikte 98 test çalışıyor.",
     "alt": "Koyu temada Porch ana sayfası; başlığın yanında kişisel bağlantı sayfalarını gösteren üç telefon önizlemesi.",
     "altMobile": "Açık temada mobil Porch sayfası; seramikçi profili, öne çıkan bir bağlantı ve dört ek bağlantı.",
     "tiers": {
       "interface": { "runs": "Tarayıcı", "does": "Canlı önizleme, erişilebilir bağlantı sıralama ve tıklama analitiği. Herkese açık sayfalarda çok az JavaScript." },
       "server": { "runs": "Cloudflare Workers", "does": "Next.js çalıştırıyor, webhook’ları doğruluyor. Sayfaları bir gün önbellekte tutup düzenleme sonrası yeniliyor." },
-      "data": { "runs": "Supabase", "does": "Tetikleyiciler, sütun yetkileri ve satır düzeyinde güvenlikle plan denetimi. Herkese açık veriler için özel işlev." },
+      "data": { "runs": "Cloudflare D1", "does": "Bütün kurallar tek veri modülünde: herkes yalnızca kendi satırlarına dokunur, plan sınırları ve salt okunur demo. Giriş ve oturumlar kendi kodum." },
       "services": { "runs": "Stripe", "does": "Test modunda ödeme, abonelik yönetimi ve imzalı webhook’lar." }
     },
     "traceTitle": "Pro planına geçince ne değişiyor?",
@@ -65,13 +66,14 @@
       "Kullanıcı Stripe Checkout’u test modunda açar.",
       "Stripe test ödemesini tamamlar ve webhook gönderir.",
       "Worker imzayı doğrular, güncel aboneliği Stripe üzerinden okur.",
-      "Sunucu planı günceller; veritabanı kuralları kullanıcı müdahalesini engeller.",
+      "Sunucu planı günceller; kullanıcının ulaşabildiği hiçbir kod yolu planı yazamaz.",
       "Tüm temalar ve sınırsız bağlantı kullanımı açılır."
     ],
     "decisions": [
-      { "title": "Veritabanında plan kuralları", "body": "Postgres, bağlantı sınırlarını ve Pro temaları denetliyor. Kullanıcılar planlarını değiştiremiyor. Kurallar PGlite ile test ediliyor." },
+      { "title": "Kurallar sorgunun içinde", "body": "Bağlantı sınırı, Pro temalar ve sahiplik her yazma sorgusunun WHERE koşulunda; denetim ile yazma birbirinden ayrılamıyor. Testler gerçek SQLite üzerinde çalışıyor." },
+      { "title": "Uyumayan bir backend", "body": "Barındırılan veritabanı duraklatılınca demo kapandı. Yerine D1, kendi oturum sistemim ve şifre özetleme geldi; hepsi aynı Worker içinde." },
       { "title": "Doğrulanmış webhook’lar", "body": "Doğrulanan her olayda güncel abonelik okunuyor; tekrarlanan veya sırası değişen olaylardan kaynaklanan eski güncelleme riski azalıyor." },
-      { "title": "Worker CPU kullanımı", "body": "Statik dosyalar ve önbellekle CPU kullanımı azaldı. Ölçülen sıcak istekler: 5 ila 14 ms. Sıkıştırılmış paket: 2,65’ten 1,64 MiB boyutuna." },
+      { "title": "Worker CPU kullanımı", "body": "Statik dosyalar ve önbellekle CPU kullanımı azaldı. Ölçülen sıcak istekler: 5 ila 14 ms. Sıkıştırılmış paket: 2,65’ten 1,67 MiB boyutuna." },
       { "title": "Hafif sayfalar", "body": "Ayrı yerleşimler, CSS ile koyu tema ve sendBeacon. Kaydedilen mobil Lighthouse performans puanı: 98." },
       { "title": "Tema kontrastı", "body": "İçe aktarma betiği, OKLCH açıklığını WCAG AA kontrast eşiklerine göre ayarlıyor." }
     ]

@@ -78,7 +78,7 @@
     "catalogue": "Web ve Yapay Zekâ Projeleri",
     "catalogueAlt": "Emircan Erdemci’nin Porch, Parley ve Formadaş projelerinden ekran görüntüleri",
     "projects": {
-      "porch": "Porch ile bağlantılarını tek sayfada topla ve tıklamaları takip et. Next.js ve Supabase ile canlı önizlemeyi ve sayfa düzenleyiciyi nasıl geliştirdiğimi incele.",
+      "porch": "Porch ile bağlantılarını tek sayfada topla ve tıklamaları takip et. Next.js ve Cloudflare D1 ile canlı önizlemeyi ve sayfa düzenleyiciyi nasıl geliştirdiğimi incele.",
       "parley": "Parley, hava tahmini ve hesaplama araçlarını bir araya getiren yapay zekâ sohbet uygulaması. Nuxt ve Cloudflare Workers AI ile yanıtların nasıl aktarıldığını keşfet.",
       "formadas": "İki kulüpte de forma giyen futbolcuları bul ve kariyerlerini paylaş. Formadaş’ta Wikidata verilerini SQLite ile nasıl sorguladığımı incele.",
       "offhanger": "Offhanger ile mağazalardaki giyim fırsatlarını beden, stok ve fiyat geçmişine göre karşılaştır. Farklı mağazalardaki aynı ürünleri nasıl eşleştirdiğimi incele.",
